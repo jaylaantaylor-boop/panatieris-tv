@@ -1,0 +1,416 @@
+:root{--red:#C8261F;--green:#0A6E3C;--cream:#FFF6E8;--ink:#1E1A17;--gold:#FFC42E}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body.tv{cursor:none}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font-family:Poppins,sans-serif;
+  background:repeating-linear-gradient(0deg,rgba(200,38,31,.55) 0 60px,transparent 60px 120px),
+             repeating-linear-gradient(90deg,rgba(200,38,31,.55) 0 60px,transparent 60px 120px),#fff8f0;
+  animation:drift 40s linear infinite}
+@keyframes drift{to{background-position:0 120px,120px 0,0 0}}
+
+/* layers crossfade */
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
+.slide.show{opacity:1}
+
+/* polaroid */
+.pol{position:absolute;left:130px;top:120px;width:900px;height:850px;background:#fff;padding:32px 32px 118px;box-shadow:0 24px 60px rgba(0,0,0,.45);
+  transform:rotate(var(--tilt,-4deg)) scale(1.12) translateY(-40px);opacity:0;transition:transform 1s cubic-bezier(.2,.9,.25,1.2),opacity .6s}
+.show .pol{transform:rotate(var(--tilt,-4deg));opacity:1}
+.pol .photo{position:absolute;inset:32px 32px 118px 32px;background:#d9d2c8 center/cover no-repeat;overflow:hidden}
+.pol .photo i{position:absolute;inset:0;background:inherit;animation:kb 9s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08)}}
+.pol .cap{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:400 60px Pacifico;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 24px}
+.pol .ph{position:absolute;inset:32px 32px 118px 32px;display:grid;place-items:center;text-align:center;color:#8a8076;font:600 36px Poppins}
+
+/* info card */
+.card{position:absolute;right:120px;top:200px;width:740px;background:var(--cream);border-radius:36px;padding:54px 58px;border:8px solid var(--green);box-shadow:0 20px 50px rgba(0,0,0,.35);
+  transform:translateX(80px);opacity:0;transition:transform .9s .25s cubic-bezier(.2,.9,.25,1.1),opacity .6s .25s}
+.show .card{transform:none;opacity:1}
+.card .q{font:400 64px/1.15 Pacifico;color:var(--red)}
+.card .name{font:400 100px/1 'Lilita One';color:var(--green);margin:22px 0 24px}
+.card .desc{font:600 42px/1.35 Poppins;color:var(--ink)}
+.card .price{display:inline-block;margin-top:28px;background:var(--red);color:#fff;font:400 58px 'Lilita One';padding:6px 34px;border-radius:999px}
+.card .role{font:800 36px Poppins;letter-spacing:.16em;color:var(--red);text-transform:uppercase}
+.card .quote{font:400 50px/1.3 Pacifico;color:var(--ink)}
+.card .fav{margin-top:34px;display:flex;align-items:center;gap:26px}
+.card .fav .thumb{flex:none;width:170px;height:170px;border-radius:50%;background:#ddd center/cover;border:8px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.card .fav .t{font:600 38px/1.3 Poppins;color:var(--ink)}
+.card .fav .t b{display:block;font:400 54px/1.05 'Lilita One';color:var(--red)}
+
+/* mirrored layout for variety */
+.flip .pol{left:auto;right:130px}
+.flip .card{right:auto;left:120px;transform:translateX(-80px)}
+.flip.show .card{transform:none}
+.flip .sticker{right:auto;left:90px}
+.flip .badge{right:auto;left:70px}
+
+/* sticker */
+.sticker{position:absolute;right:90px;top:110px;width:240px;height:240px;border-radius:50%;background:var(--gold);color:var(--red);display:grid;place-items:center;text-align:center;
+  font:400 50px/1 'Lilita One';padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.3);transform:scale(0) rotate(-30deg);transition:transform .7s .7s cubic-bezier(.3,1.6,.5,1)}
+.show .sticker{transform:scale(1) rotate(12deg);animation:pop 2.4s 1.5s ease-in-out infinite}
+@keyframes pop{0%,100%{transform:rotate(12deg) scale(1)}50%{transform:rotate(8deg) scale(1.08)}}
+
+/* logo badge */
+.badge{position:absolute;right:70px;bottom:50px;width:250px;background:#fff;border-radius:24px;padding:10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.badge img{width:100%;display:block}
+
+/* ribbon (meet the family) */
+.ribbon{position:absolute;left:0;right:0;top:50px;text-align:center;z-index:2}
+.ribbon span{display:inline-block;background:var(--green);color:#fff;font:400 72px 'Lilita One';padding:14px 70px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.family .pol{top:170px;width:620px;height:840px;left:190px}  /* photo area 556x695 = 4:5, matches the portrait crops */
+.family .pol .photo{background-position:center center}
+.family .card{top:250px;width:860px;right:110px}
+.family .badge{top:50px;bottom:auto}
+
+/* text-only card (no photo) */
+.solo .card{left:50%;right:auto;top:50%;width:1200px;transform:translate(-50%,-40%);text-align:center;padding:80px 90px}
+.solo.show .card{transform:translate(-50%,-50%)}
+.solo .card .name{font-size:140px}
+.solo .sticker{right:260px;top:110px}
+
+/* logo moment */
+.logo-moment .big{position:absolute;left:50%;top:44%;width:1000px;background:#fff;border-radius:60px;padding:40px 60px;box-shadow:0 30px 80px rgba(0,0,0,.4);
+  transform:translate(-50%,-50%) scale(.6);opacity:0;transition:transform 1s cubic-bezier(.3,1.5,.5,1),opacity .5s}
+.logo-moment.show .big{transform:translate(-50%,-50%) scale(1);opacity:1;animation:bob 3s 1.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-52%) scale(1.02)}}
+.logo-moment .big img{width:100%;display:block}
+.logo-moment .line{position:absolute;left:0;right:0;bottom:110px;text-align:center}
+.logo-moment .line span{display:inline-block;background:var(--green);color:#fff;font:400 76px 'Lilita One';padding:16px 70px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.logo-moment .line em{display:block;margin-top:18px;font:400 52px Pacifico;color:var(--ink);font-style:normal;text-shadow:0 2px 0 #fff8f0}
+
+/* video */
+.video .frame{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) rotate(-1.5deg);background:#fff;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.video video{width:100%;height:100%;object-fit:cover;background:#000;display:block}
+.video .badge{z-index:2}
+
+/* ---------- style A: full-screen photo ---------- */
+.full .bleed{position:absolute;inset:-2%;background:center/cover no-repeat;transform:scale(1.02);transition:transform 9s ease-out}
+.full.show .bleed{transform:scale(1.12) translate(-1%,-1%)}
+.full .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.8) 0%,rgba(0,0,0,.4) 42%,rgba(0,0,0,0) 68%),linear-gradient(0deg,rgba(0,0,0,.35),transparent 40%)}
+.full .txt{position:absolute;left:110px;bottom:130px;width:960px;transform:translateY(40px);opacity:0;transition:transform .9s .2s,opacity .7s .2s}
+.full.show .txt{transform:none;opacity:1}
+.full .kicker{display:inline-block;background:var(--red);color:#fff;font:800 36px Poppins;letter-spacing:.12em;padding:10px 28px;border-radius:8px;text-transform:uppercase}
+.full .name{font:400 150px/1 'Lilita One';color:#fff;margin:26px 0 18px;text-shadow:0 6px 30px rgba(0,0,0,.5)}
+.full .desc{font:600 48px/1.3 Poppins;color:#ffe9c9;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.full .price{display:inline-block;margin-top:26px;background:var(--gold);color:var(--red);font:400 64px 'Lilita One';padding:6px 36px;border-radius:999px}
+.full .sticker{top:auto;bottom:120px;right:110px}
+.full .badge{top:50px;bottom:auto}
+
+/* ---------- style C: bold poster ---------- */
+.poster{background:var(--green)}
+.poster .half{position:absolute;right:0;top:0;bottom:0;width:820px;background:var(--red);transform:translateX(100%);transition:transform .8s cubic-bezier(.2,.9,.3,1)}
+.poster.show .half{transform:none}
+.poster .circle{position:absolute;right:190px;top:100px;width:880px;height:880px;border-radius:50%;overflow:hidden;border:22px solid var(--cream);box-shadow:0 30px 80px rgba(0,0,0,.45);transform:scale(.3) rotate(-90deg);opacity:0;transition:transform 1.1s .2s cubic-bezier(.3,1.3,.5,1),opacity .5s .2s}
+.poster.show .circle{transform:none;opacity:1}
+.poster .spin{position:absolute;inset:-12%;background:center/cover;animation:spin 50s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.poster .txt{position:absolute;left:100px;top:140px;width:700px;transform:translateX(-60px);opacity:0;transition:transform .9s .3s,opacity .7s .3s}
+.poster.show .txt{transform:none;opacity:1}
+.poster .kicker{font:800 40px Poppins;letter-spacing:.18em;color:var(--gold);text-transform:uppercase}
+.poster .name{font:400 160px/.92 'Lilita One';color:var(--cream);margin:26px 0 34px;text-transform:uppercase}
+.poster .desc{font:600 44px/1.35 Poppins;color:#e9f5ec}
+.poster .price{display:inline-block;margin-top:24px;color:var(--gold);font:400 72px 'Lilita One'}
+.poster .burst{display:inline-block;margin-top:50px;background:var(--gold);color:var(--red);font:400 62px 'Lilita One';padding:16px 46px;border-radius:999px;transform:rotate(-3deg);animation:wig 2.6s 1.4s ease-in-out infinite}
+@keyframes wig{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(1deg) scale(1.05)}}
+.poster .badge{right:50px;bottom:40px}
+
+/* ---------- menu list ---------- */
+.menu .sheet{position:absolute;left:80px;top:60px;right:80px;bottom:60px;background:var(--cream);border:10px solid var(--green);border-radius:44px;padding:50px 70px;box-shadow:0 24px 60px rgba(0,0,0,.4);
+  transform:translateY(60px);opacity:0;transition:transform .9s cubic-bezier(.2,.9,.25,1.1),opacity .6s}
+.menu.show .sheet{transform:none;opacity:1}
+.menu .head{border-bottom:5px dotted rgba(200,38,31,.55);padding-bottom:22px;margin-bottom:30px}
+.menu .q{font:400 56px/1.1 Pacifico;color:var(--red)}
+.menu .name{font:400 104px/1 'Lilita One';color:var(--green);margin-top:8px}
+.menu .note{font:600 34px Poppins;color:#6b6058;margin-top:12px}
+.menu ul{list-style:none;column-gap:70px;font-weight:600;color:var(--ink)}
+.menu li{break-inside:avoid;padding:9px 0 9px 1.35em;position:relative;line-height:1.2}
+.menu li::before{content:'';position:absolute;left:0;top:.42em;width:.62em;height:.62em;border-radius:50%;background:var(--red);box-shadow:inset -3px -3px 0 rgba(0,0,0,.15)}
+.menu li::after{content:'';position:absolute;left:.18em;top:.28em;width:.28em;height:.16em;border-radius:50%;background:var(--green)}
+.menu.with-photo .sheet{padding-right:640px}
+.menu .pol.mini{left:auto;right:150px;top:310px;width:500px;height:560px;padding:24px 24px 70px;z-index:2}
+.menu .pol.mini .photo{inset:24px 24px 70px 24px}
+.menu .pol.mini .cap{display:none}
+.menu .badge{right:130px;top:100px;bottom:auto;width:210px;z-index:3;box-shadow:none;border:4px solid rgba(10,110,60,.25)}
+
+/* chooser (no ?tv) */
+.chooser{font-family:Poppins,sans-serif;color:#fff;background:#2a2522;min-height:100%;padding:40px 16px;text-align:center;cursor:auto}
+.chooser h1{font:400 44px 'Lilita One';margin-bottom:8px}
+.chooser p{color:#ccc;margin-bottom:28px}
+.chooser a{display:block;max-width:420px;margin:12px auto;padding:18px;border-radius:16px;background:var(--green);color:#fff;text-decoration:none;font:600 22px Poppins}
+.chooser a.alt{background:#555}
+.card .story{font:600 44px/1.35 Poppins;color:var(--ink)}
+.card .fav .thumb.heart{display:grid;place-items:center;background:var(--red);color:#fff;font:400 90px/1 'Lilita One'}
+
+/* ---------- collage (what's next door) ---------- */
+.collage .snap{position:absolute;width:470px;height:440px;background:#fff;padding:20px 20px 60px;box-shadow:0 18px 40px rgba(0,0,0,.4);
+  transform:rotate(var(--tilt)) scale(1.15);opacity:0;transition:transform .8s cubic-bezier(.2,.9,.25,1.2),opacity .5s}
+.collage.show .snap{transform:rotate(var(--tilt));opacity:1}
+.collage .snap .photo{position:absolute;inset:20px 20px 60px 20px;background:#ccc center/cover}
+.collage .s0{left:70px;top:70px}
+.collage .s1{left:560px;top:110px;transition-delay:.15s}
+.collage .s2{left:90px;top:560px;transition-delay:.3s}
+.collage .s3{left:580px;top:580px;transition-delay:.45s}
+.collage .card{top:240px;right:100px;width:760px}
+.collage .card .name{font-size:96px}
+.collage .badge{top:50px;bottom:auto}
+
+/* =========================================================
+   BACKGROUND OPTIONS  (?bg=a|b|c, or settings.background)
+   ========================================================= */
+.slide{z-index:1}
+#stage::before,#stage::after{content:'';position:absolute;pointer-events:none;z-index:0}
+
+/* A — Linen & tablecloth edge: warm cream linen, gingham only as a border band */
+#stage.bg-a{animation:none;background:
+  repeating-linear-gradient(0deg,rgba(120,90,50,.035) 0 2px,transparent 2px 5px),
+  repeating-linear-gradient(90deg,rgba(120,90,50,.03) 0 2px,transparent 2px 6px),
+  radial-gradient(ellipse at 50% 38%,#fffbf3 0%,#f7eddc 62%,#ead9bf 100%)}
+#stage.bg-a::after{left:0;right:0;bottom:0;height:96px;
+  background:repeating-linear-gradient(0deg,rgba(200,38,31,.6) 0 32px,transparent 32px 64px),
+             repeating-linear-gradient(90deg,rgba(200,38,31,.6) 0 32px,transparent 32px 64px),#fff8f0;
+  box-shadow:0 -6px 0 #fff8f0,0 -12px 0 var(--green)}
+#stage.bg-a::before{left:0;right:0;top:0;height:22px;
+  background:repeating-linear-gradient(90deg,rgba(200,38,31,.6) 0 22px,transparent 22px 44px),#fff8f0;
+  box-shadow:0 5px 0 #fff8f0,0 9px 0 var(--green)}
+
+/* B — Bistro green: deep green, tone-on-tone gingham, gold frame */
+#stage.bg-b{animation:none;background:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 70px,transparent 70px 140px),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 70px,transparent 70px 140px),
+  radial-gradient(ellipse at 50% 45%,#13603a 0%,#0c4a2c 60%,#072f1c 100%)}
+#stage.bg-b::before{inset:26px;border:3px solid rgba(255,196,46,.75);border-radius:18px}
+#stage.bg-b::after{inset:38px;border:1.5px solid rgba(255,196,46,.4);border-radius:12px}
+#stage.bg-b .ribbon span{background:var(--red)}
+#stage.bg-b .logo-moment .line em{color:var(--cream);text-shadow:none}
+
+/* C — Gingham fade: cream centre, soft gingham that only shows toward the edges */
+#stage.bg-c{animation:none;background:radial-gradient(ellipse at 50% 46%,#fffaf2 0%,#fbf1e3 100%)}
+#stage.bg-c::before{inset:0;
+  background:repeating-linear-gradient(0deg,rgba(200,38,31,.42) 0 44px,transparent 44px 88px),
+             repeating-linear-gradient(90deg,rgba(200,38,31,.42) 0 44px,transparent 44px 88px);
+  -webkit-mask:radial-gradient(ellipse 62% 60% at 50% 48%,transparent 55%,#000 100%);
+          mask:radial-gradient(ellipse 62% 60% at 50% 48%,transparent 55%,#000 100%)}
+#stage.bg-c::after{inset:30px;border:2px solid rgba(10,110,60,.35);border-radius:22px}
+
+/* =========================================================
+   RETRO LITTLE-ITALY THEMES  (?theme=neon|club|tile, or settings.theme)
+   Shared: old-school serif titles, 50s sign-painter script, film grain.
+   ========================================================= */
+#stage[class*="theme-"]{animation:none}
+#stage[class*="theme-"] .card .q,#stage[class*="theme-"] .menu .q,#stage[class*="theme-"] .pol .cap{font-family:Yellowtail,cursive}
+#stage[class*="theme-"] .card .q{font-size:72px}
+#stage[class*="theme-"] .pol .cap{font-size:66px}
+#stage[class*="theme-"] .card .name,#stage[class*="theme-"] .menu .name,#stage[class*="theme-"] .full .name,#stage[class*="theme-"] .poster .name{font-family:'Abril Fatface',serif;letter-spacing:.01em}
+#stage[class*="theme-"] .poster .name{text-transform:none}
+#stage[class*="theme-"] .sticker,#stage[class*="theme-"] .poster .burst{font-family:'Abril Fatface',serif;font-size:42px}
+#stage[class*="theme-"] .ribbon span{font-family:'Abril Fatface',serif;letter-spacing:.02em}
+.grain{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:.10;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#stage:not([class*="theme-"]) .grain{display:none}
+
+/* ---- NEON NIGHT: dark brick back room, glowing neon signs, gingham strip ---- */
+#stage.theme-neon{background:
+  repeating-linear-gradient(0deg,rgba(0,0,0,.55) 0 4px,transparent 4px 64px),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.45) 0 4px,transparent 4px 128px),
+  radial-gradient(ellipse at 50% 35%,#5a2a22 0%,#3a1914 55%,#1c0b08 100%)}
+#stage.theme-neon::after{left:0;right:0;bottom:0;height:84px;
+  background:repeating-linear-gradient(0deg,rgba(200,38,31,.75) 0 28px,transparent 28px 56px),
+             repeating-linear-gradient(90deg,rgba(200,38,31,.75) 0 28px,transparent 28px 56px),#f6ead6;
+  box-shadow:0 -8px 24px rgba(0,0,0,.6)}
+#stage.theme-neon .card{border:6px solid #f2c14e;box-shadow:0 0 0 3px #1c0b08,0 0 40px rgba(255,190,80,.35),0 24px 60px rgba(0,0,0,.6)}
+#stage.theme-neon .ribbon span{background:transparent;box-shadow:none;font-family:Yellowtail,cursive;font-size:104px;color:#fff3f0;padding:0 40px;
+  text-shadow:0 0 6px #fff,0 0 16px #ff4b3e,0 0 34px #ff2a1f,0 0 60px #ff2a1f;animation:neon 7s infinite}
+@keyframes neon{0%,18%,22%,62%,64%,100%{opacity:1}20%,63%{opacity:.55}}
+#stage.theme-neon .logo-moment .line span{background:transparent;box-shadow:none;font-family:Yellowtail,cursive;font-size:110px;color:#f3fff6;
+  text-shadow:0 0 6px #fff,0 0 18px #2bd36f,0 0 40px #12a650,0 0 70px #12a650;animation:neon 9s infinite}
+#stage.theme-neon .logo-moment .line em{color:#f6ead6;text-shadow:none}
+#stage.theme-neon .menu .sheet{border-color:#f2c14e}
+
+/* ---- SUPPER CLUB: oxblood pinstripe, gold art-deco frame, gingham tablecloth edge ---- */
+#stage.theme-club{background:
+  repeating-linear-gradient(90deg,rgba(255,220,160,.07) 0 2px,transparent 2px 30px),
+  radial-gradient(ellipse at 50% 40%,#7a1a1e 0%,#561014 55%,#2e070a 100%)}
+#stage.theme-club::before{inset:24px;border:3px solid #c9a24a;border-radius:6px;
+  box-shadow:inset 0 0 0 10px transparent,inset 0 0 0 11px rgba(201,162,74,.55)}
+#stage.theme-club::after{left:0;right:0;bottom:0;height:70px;
+  background:repeating-linear-gradient(0deg,rgba(200,38,31,.8) 0 23px,transparent 23px 46px),
+             repeating-linear-gradient(90deg,rgba(200,38,31,.8) 0 23px,transparent 23px 46px),#f7ecd8;
+  border-top:4px solid #c9a24a}
+#stage.theme-club .card,#stage.theme-club .menu .sheet{background:#fbf3e2;border:4px solid #c9a24a;outline:2px solid #c9a24a;outline-offset:-18px;border-radius:10px}
+#stage.theme-club .card .name,#stage.theme-club .menu .name{color:#5a1014}
+#stage.theme-club .card .q,#stage.theme-club .menu .q,#stage.theme-club .card .role{color:#9a7a2e}
+#stage.theme-club .ribbon span{background:#c9a24a;color:#3a0a0d;border-radius:4px}
+#stage.theme-club .sticker{background:#c9a24a;color:#3a0a0d}
+#stage.theme-club .menu li::before{background:#5a1014}
+#stage.theme-club .menu .head{border-bottom-color:rgba(201,162,74,.8)}
+#stage.theme-club .logo-moment .line span{background:#c9a24a;color:#3a0a0d}
+#stage.theme-club .logo-moment .line em{color:#f7ecd8;text-shadow:none}
+#stage.theme-club .badge{border-radius:8px}
+
+/* ---- CORNER JOINT: cream wall, gingham chair-rail, black & white tile floor ---- */
+#stage.theme-tile{background:
+  linear-gradient(180deg,transparent 0 690px,#0a6e3c 690px 700px,transparent 700px),
+  linear-gradient(180deg,#fbf3e4 0%,#f1e3cb 70%)}
+#stage.theme-tile::before{left:0;right:0;top:700px;height:46px;
+  background:repeating-linear-gradient(90deg,rgba(200,38,31,.8) 0 23px,transparent 23px 46px),
+             repeating-linear-gradient(0deg,rgba(200,38,31,.8) 0 23px,transparent 23px 46px),#fff8f0}
+#stage.theme-tile::after{left:-20%;right:-20%;bottom:-40px;height:380px;transform-origin:50% 100%;transform:perspective(700px) rotateX(58deg);
+  background:conic-gradient(#151515 25%,#f4efe6 0 50%,#151515 0 75%,#f4efe6 0) 0 0/120px 120px;
+  box-shadow:inset 0 30px 60px rgba(0,0,0,.35)}
+#stage.theme-tile .card{border-color:#151515;border-width:6px;border-radius:14px}
+#stage.theme-tile .card .name,#stage.theme-tile .menu .name{color:#b5191c}
+#stage.theme-tile .card .q,#stage.theme-tile .menu .q{color:#0a6e3c}
+#stage.theme-tile .ribbon span{background:#151515}
+#stage.theme-tile .menu .sheet{border-color:#151515}
+#stage[class*="theme-"] .logo-moment .line span{font-family:'Abril Fatface',serif;font-weight:400}
+#stage.theme-tile .logo-moment .line span{background:#151515}
+#stage.theme-tile .logo-moment .line em{color:#0a6e3c;text-shadow:none}
+/* retro themes: script lines are longer, so lift the sticker clear of the card text */
+#stage[class*="theme-"] .dish .sticker,#stage[class*="theme-"] .fun .sticker{top:62px;right:58px;width:220px;height:220px}
+#stage[class*="theme-"] .dish.flip .sticker,#stage[class*="theme-"] .fun.flip .sticker{right:auto;left:58px}
+#stage[class*="theme-"] .full .sticker{top:auto;bottom:120px;right:110px}
+#stage[class*="theme-"] .menu .sheet{overflow:hidden}
+#stage .sticker.long{font-size:28px;line-height:1.05;padding:14px}
+/* grouped menu lists (e.g. Calzones / Rolls / Stromboli) */
+.menu .groups{display:grid;column-gap:60px;color:var(--ink);font-weight:600}
+.menu .groups h4{font:400 1.15em 'Abril Fatface',serif;color:var(--green);margin:0 0 .25em;padding-bottom:.15em;border-bottom:3px solid rgba(200,38,31,.35)}
+.menu .groups ul{list-style:none}
+#stage.theme-tile .menu .groups h4{color:#0a6e3c}
+body.static *,body.static *::before,body.static *::after{transition:none!important;animation:none!important}
+.card .favs{align-items:flex-start}
+.card .favs .t ul{list-style:none;margin-top:6px;columns:2;column-gap:28px}
+.card .favs .t li{font:400 40px/1.2 'Abril Fatface',serif;color:var(--red);padding:2px 0 6px;break-inside:avoid}
+.card .favs .t ul{columns:1;margin-top:4px}
+.card .favs .t li{display:inline;font-size:38px;line-height:1.3;padding:0}
+.card .favs .t li+li::before{content:' · ';color:#b9a48a}
+.card .favs .thumb{width:130px;height:130px;font-size:70px}
+.card .favs .t li{white-space:nowrap}
+.card .favs .t li{display:inline-block;margin-right:6px}
+.card .favs .t ul{display:grid;grid-template-columns:auto auto;column-gap:30px;row-gap:4px;margin-top:6px}
+.card .favs .t li{display:block;font-size:34px;line-height:1.25;margin:0;padding-left:30px;position:relative;white-space:nowrap}
+.card .favs .t li+li::before{content:none}
+.card .favs .t li::after{content:'';position:absolute;left:0;top:.38em;width:.5em;height:.5em;border-radius:50%;background:var(--red)}
+.card .favs .t ul{grid-template-columns:1fr}
+
+/* =========================================================
+   SPLIT SLIDES (two dishes on one screen)
+   ========================================================= */
+/* --- 'split': half & half, full-bleed photos --- */
+.duo-split .half{position:absolute;top:0;bottom:0;width:50%;overflow:hidden}
+.duo-split .half.l{left:0;transform:translateX(-100%);transition:transform .8s cubic-bezier(.2,.9,.25,1)}
+.duo-split .half.r{right:0;transform:translateX(100%);transition:transform .8s .12s cubic-bezier(.2,.9,.25,1)}
+.duo-split.show .half{transform:none}
+.duo-split .bleed{position:absolute;inset:0;background:center/cover no-repeat;transform:scale(1.04);transition:transform 7s ease-out}
+.duo-split.show .bleed{transform:scale(1.14)}
+.duo-split .shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.35) 38%,rgba(0,0,0,0) 62%)}
+.duo-split .lbl{position:absolute;left:70px;right:70px;bottom:90px;color:#fff}
+.duo-split .kicker{display:inline-block;background:var(--red);font:800 28px Poppins;letter-spacing:.12em;text-transform:uppercase;padding:8px 22px;border-radius:8px}
+.duo-split .name{font:400 104px/1 'Abril Fatface',serif;margin:20px 0 12px;text-shadow:0 6px 24px rgba(0,0,0,.5)}
+.duo-split .desc{font:600 36px/1.3 Poppins;color:#ffe9c9;max-width:760px}
+.duo-split .mid{position:absolute;left:50%;top:0;bottom:0;width:14px;margin-left:-7px;z-index:3;
+  background:repeating-linear-gradient(0deg,#c8261f 0 14px,#fff8f0 14px 28px);box-shadow:0 0 20px rgba(0,0,0,.4)}
+.duo-split .mid span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0);width:130px;height:130px;border-radius:50%;
+  background:#151515;color:#fff;display:grid;place-items:center;font:400 54px Yellowtail,cursive;border:5px solid #fff8f0;transition:transform .6s .9s cubic-bezier(.3,1.6,.5,1)}
+.duo-split.show .mid span{transform:translate(-50%,-50%) scale(1)}
+.duo-split .badge{top:40px;bottom:auto;right:40px;z-index:4}
+
+/* --- 'snaps': two tilted snapshots on the wall --- */
+.duo-snaps .half{position:absolute;top:150px;width:860px;height:880px}
+.duo-snaps .half.l{left:70px} .duo-snaps .half.r{right:70px}
+.duo-snaps .pol{left:110px;top:0;width:640px;height:520px;padding:24px 24px 24px}
+.duo-snaps .pol .photo{inset:24px}
+.duo-snaps .half.r .pol{transition-delay:.15s}
+.duo-snaps .lbl{position:absolute;left:40px;right:40px;top:560px;text-align:center}
+.duo-snaps .lbl .q{font:400 52px Yellowtail,cursive;color:#0a6e3c}
+.duo-snaps .lbl .name{font:400 82px/1.02 'Abril Fatface',serif;color:#b5191c;margin:6px 0 10px}
+.duo-snaps .lbl .desc{font:600 32px/1.3 Poppins;color:#1e1a17}
+.duo-snaps .sticker{top:-30px;right:10px;width:190px;height:190px;font-size:38px}
+.duo-snaps .half.l .sticker{right:auto;left:10px}
+.duo-snaps .badge{top:auto;bottom:40px;right:50%;transform:translateX(50%);width:200px}
+
+/* =========================================================
+   MORE MOTION: words pop in one after another
+   ========================================================= */
+@keyframes rise{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+@keyframes popin{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.06)}100%{opacity:1;transform:none}}
+.slide.show .card > *,.slide.show .txt > *,.slide.show .lbl > *,.slide.show .head > *{animation:rise .6s both cubic-bezier(.2,.9,.25,1)}
+.slide.show .card > :nth-child(1),.slide.show .txt > :nth-child(1),.slide.show .lbl > :nth-child(1),.slide.show .head > :nth-child(1){animation-delay:.35s}
+.slide.show .card > :nth-child(2),.slide.show .txt > :nth-child(2),.slide.show .lbl > :nth-child(2),.slide.show .head > :nth-child(2){animation-delay:.5s;animation-name:popin}
+.slide.show .card > :nth-child(3),.slide.show .txt > :nth-child(3),.slide.show .lbl > :nth-child(3),.slide.show .head > :nth-child(3){animation-delay:.7s}
+.slide.show .card > :nth-child(4),.slide.show .txt > :nth-child(4),.slide.show .lbl > :nth-child(4){animation-delay:.85s}
+.slide.show .card > :nth-child(5){animation-delay:1s}
+.duo-split.show .half.r .lbl > *{animation-delay:calc(var(--d,0s) + .25s)}
+/* menu lists: items cascade in */
+.slide.show.menu li,.slide.show.menu .grp{animation:rise .45s both}
+.slide.show.menu li:nth-child(1){animation-delay:.55s}.slide.show.menu li:nth-child(2){animation-delay:.62s}
+.slide.show.menu li:nth-child(3){animation-delay:.69s}.slide.show.menu li:nth-child(4){animation-delay:.76s}
+.slide.show.menu li:nth-child(5){animation-delay:.83s}.slide.show.menu li:nth-child(6){animation-delay:.9s}
+.slide.show.menu li:nth-child(7){animation-delay:.97s}.slide.show.menu li:nth-child(8){animation-delay:1.04s}
+.slide.show.menu li:nth-child(9){animation-delay:1.11s}.slide.show.menu li:nth-child(10){animation-delay:1.18s}
+.slide.show.menu li:nth-child(11){animation-delay:1.25s}.slide.show.menu li:nth-child(12){animation-delay:1.32s}
+.slide.show.menu li:nth-child(n+13){animation-delay:1.4s}
+body.static .slide *{animation:none!important;opacity:1!important}
+.duo-snaps .half{top:120px;height:900px}
+.duo-snaps .pol{left:130px;width:600px;height:470px}
+.duo-snaps .lbl{top:500px;left:60px;right:60px;background:#fff8f0;border:6px solid #151515;border-radius:14px;padding:22px 26px 26px;box-shadow:0 14px 36px rgba(0,0,0,.3)}
+.duo-snaps .lbl .q{font-size:44px}
+.duo-snaps .lbl .name{font-size:66px;margin:4px 0 8px}
+.duo-snaps .lbl .desc{font-size:28px}
+.duo-snaps .badge{bottom:auto;top:40px;right:40px;transform:none;width:180px}
+.duo-snaps .ribbon{top:36px}
+.duo-snaps .badge{top:auto;bottom:18px;right:50%;transform:translateX(50%);width:170px}
+
+/* =========================================================
+   SHARED TWO-TV MOMENTS  (each TV draws its half of a 3840-px-wide scene;
+   --off shifts the scene, --lag lines the animations up to the clock)
+   ========================================================= */
+.sync{z-index:3}
+.sync *{animation-fill-mode:both}
+/* --- rolling pizza: rolls from off the right TV, across the gap, lands on the left TV --- */
+.sync-roll .pz{position:absolute;top:150px;width:780px;height:780px;border-radius:50%;background:center/cover;
+  border:18px solid #fff8f0;box-shadow:0 30px 70px rgba(0,0,0,.45);left:calc(var(--off) + 3500px);
+  animation:roll 3.6s cubic-bezier(.25,.8,.3,1) calc(var(--lag) + .2s) both}
+@keyframes roll{from{left:calc(var(--off) + 4100px);transform:rotate(0)}to{left:calc(var(--off) + 140px);transform:rotate(-540deg)}}
+.sync-roll .word{position:absolute;top:210px;display:flex;flex-direction:column;animation:popin .7s calc(var(--lag) + 3.5s) both}
+.sync-roll .w1{left:1000px} .sync-roll .w2{left:260px;top:240px}
+.sync-roll .q{font:400 86px Yellowtail,cursive;color:#0a6e3c}
+.sync-roll .big{font:400 190px/.95 'Abril Fatface',serif;color:#b5191c;text-shadow:0 6px 0 #fff8f0}
+.sync-roll .w2 .big{font-size:170px}
+.sync-roll .badge{animation:popin .6s calc(var(--lag) + 4s) both}
+/* --- Benvenuti: one Italian flag wiping across both screens, then the welcome --- */
+.sync-flag .stripe{position:absolute;top:0;bottom:0;width:1280px;transform-origin:left center;transform:scaleX(0);animation:wipe .55s linear both}
+.sync-flag .g{left:calc(var(--off) + 0px);background:#0a8a4a;animation-delay:calc(var(--lag) + .1s)}
+.sync-flag .w{left:calc(var(--off) + 1280px);background:#fff8f0;animation-delay:calc(var(--lag) + .65s)}
+.sync-flag .r{left:calc(var(--off) + 2560px);background:#c8261f;animation-delay:calc(var(--lag) + 1.2s)}
+@keyframes wipe{to{transform:scaleX(1)}}
+.sync-flag .hello{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff8f0;border:8px solid #151515;border-radius:30px;
+  padding:50px 90px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.4);animation:hi .8s calc(var(--lag) + 2s) both;display:flex;flex-direction:column;align-items:center}
+@keyframes hi{0%{opacity:0;transform:translate(-50%,-40%) scale(.7)}70%{transform:translate(-50%,-50%) scale(1.04)}100%{opacity:1;transform:translate(-50%,-50%)}}
+.sync-flag .script{font:400 200px/1 Yellowtail,cursive;color:#b5191c}
+.sync-flag .sub{font:600 46px Poppins;color:#1e1a17;margin-top:14px}
+.sync-flag .logo img{width:620px;display:block}
+body.static .sync *{animation-play-state:paused}
+
+/* ---------- photo reel: snapshots scroll across like film ---------- */
+.reel .head{position:absolute;left:110px;top:60px;z-index:2}
+.reel .head .q{font:400 64px Yellowtail,cursive;color:#0a6e3c}
+.reel .head .name{font:400 120px/1 'Abril Fatface',serif;color:#b5191c;text-shadow:0 5px 0 #fff8f0}
+.reel .strip{position:absolute;left:0;top:330px;height:600px;display:flex;gap:46px;padding-left:120px;width:max-content}
+.reel.show .strip{animation:reelmove var(--secs) linear both}
+@keyframes reelmove{from{transform:translateX(0)}to{transform:translateX(calc(-1 * (var(--n) * 506px) + 600px))}}
+.reel .snap{flex:none;width:460px;height:540px;background:#fff;padding:20px 20px 64px;position:relative;transform:rotate(var(--tilt));box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.reel .snap .photo{position:absolute;inset:20px 20px 64px 20px;background:#ccc center/cover}
+.reel .badge{top:50px;bottom:auto;z-index:3}
+body.static .reel .strip{transform:translateX(-300px)}
+
+/* ---------- shared moment 3: a wall of pizza across both TVs ---------- */
+.sync-wall{background:#151515}
+.sync-wall .tile{position:absolute;width:480px;height:540px;background:#222 center/cover;border:5px solid #151515;
+  transform:perspective(900px) rotateY(90deg);animation:flip .5s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes flip{to{transform:perspective(900px) rotateY(0)}}
+.sync-wall .banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff8f0;border:8px solid #151515;border-radius:28px;
+  padding:34px 80px 40px;text-align:center;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.55);animation:hi .8s calc(var(--lag) + 2.6s) both}
+.sync-wall .banner .q{font:400 84px Yellowtail,cursive;color:#0a6e3c}
+.sync-wall .banner .big{font:400 160px/1 'Abril Fatface',serif;color:#b5191c}
+.fun .card .desc{white-space:pre-line}
+.reel.album .snap .photo{background-position:center 28%}

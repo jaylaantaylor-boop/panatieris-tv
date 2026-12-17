@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panatieri's TV</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Lilita+One&family=Pacifico&family=Poppins:wght@400;600;800&family=Yellowtail&display=block" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="stage"></div>
+<script src="playlist.js"></script>
+<script>
+  // Load the slide list fresh every time, so edits show up after the hourly reload.
+  (function () {
+    var s = document.createElement('script');
+    s.src = 'slides.js?v=' + Date.now();
+    s.onload = function () {
+      var p = document.createElement('script');
+      p.src = 'player.js?v=' + Date.now();
+      document.body.appendChild(p);
+    };
+    s.onerror = function () { setTimeout(function () { location.reload(); }, 60000); };
+    document.body.appendChild(s);
+  })();
+
+  // On a Fire Stick: one press of the remote's middle button goes full screen.
+  // Also asks the TV to stay awake so the screensaver doesn't cover the slideshow.
+  (function () {
+    var lock = null;
+    function stayAwake() {
+      if (lock || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+      navigator.wakeLock.request('screen').then(function (l) {
+        lock = l;
+        l.addEventListener('release', function () { lock = null; });
+      }).catch(function () {});
+    }
+    function fullScreen() {
+      var el = document.documentElement;
+      var go = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (go && !(document.fullscreenElement || document.webkitFullscreenElement)) {
+        try { var p = go.call(el); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+      }
+      stayAwake();
+    }
+    document.addEventListener('click', fullScreen);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.keyCode === 13 || e.keyCode === 23) fullScreen();
+    });
+    document.addEventListener('visibilitychange', stayAwake);
+    stayAwake();
+  })();
+</script>
+</body>
+</html>
