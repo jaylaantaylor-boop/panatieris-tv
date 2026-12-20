@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Panatieri's TV Dashboard</title>
+<link rel="icon" href="../assets/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Yellowtail&display=swap" rel="stylesheet">
+<style>
+  :root { --cream:#fbf3e4; --paper:#fffaf1; --red:#c8102e; --green:#1f7a3a; --ink:#2b1d14; --muted:#7a6a5c; --line:#e8dcc6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--cream); color: var(--ink); font: 16px/1.4 Poppins, system-ui, sans-serif; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 14px 120px; }
+  header { position: sticky; top: 0; z-index: 20; background: var(--red); color: #fff; padding: 10px 14px calc(10px); box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  header .row { max-width: 860px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+  header .ttl { flex: 1; min-width: 0; }
+  header h1 { font: 400 24px/1 Yellowtail, cursive; margin: 0; }
+  header .count { display: block; font-size: 12px; opacity: .9; margin-top: 3px; white-space: nowrap; }
+  .btn { border: 0; border-radius: 12px; padding: 11px 16px; min-height: 44px; font-weight: 600; background: #fff; color: var(--ink); }
+  .btn.red { background: var(--red); color: #fff; }
+  .btn.green { background: var(--green); color: #fff; }
+  .btn.ghost { background: transparent; border: 2px solid var(--line); }
+  .btn.small { min-height: 36px; padding: 6px 12px; font-size: 14px; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  header .btn { padding: 9px 14px; }
+  .tabs { display: flex; gap: 6px; margin: 14px 0; overflow-x: auto; }
+  .tabs button { flex: 1; border: 0; border-radius: 999px; padding: 10px 14px; background: #fff; font-weight: 600; min-height: 44px; white-space: nowrap; }
+  .tabs button.on { background: var(--green); color: #fff; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 22px 4px 8px; }
+  .row-item { display: flex; align-items: center; gap: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; margin-bottom: 8px; }
+  .row-item.off { opacity: .55; }
+  .thumb { width: 64px; height: 48px; border-radius: 8px; background: #ddd; object-fit: cover; flex: none; }
+  .row-item .info { flex: 1; min-width: 0; cursor: pointer; }
+  .row-item .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-item .meta { font-size: 12px; color: var(--muted); }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: #efe4cf; margin-left: 4px; }
+  .badge.edit { background: #ffe08a; }
+  .switch { position: relative; width: 54px; height: 32px; flex: none; }
+  .switch input { opacity: 0; width: 100%; height: 100%; margin: 0; position: absolute; z-index: 1; cursor: pointer; }
+  .switch span { position: absolute; inset: 0; background: #cfc3ad; border-radius: 999px; transition: .2s; }
+  .switch span::after { content: ''; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: .2s; }
+  .switch input:checked + span { background: var(--green); }
+  .switch input:checked + span::after { left: 25px; }
+  .add { width: 100%; margin-top: 14px; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 12px 0; }
+  label.f { display: block; margin: 12px 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  input[type=text], input[type=number], input[type=date], input[type=password], select, textarea { width: 100%; border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; min-height: 44px; }
+  textarea { min-height: 110px; }
+  .hint { font-size: 13px; color: var(--muted); margin: 4px 0; }
+  .grid2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+  .grid2 input { min-width: 0; }
+  .seg { display: flex; gap: 6px; }
+  .seg button { flex: 1; border: 2px solid var(--line); background: #fff; border-radius: 10px; min-height: 44px; font-weight: 600; }
+  .seg button.on { border-color: var(--green); background: #e5f3e8; }
+  .preview { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 12px; overflow: hidden; }
+  .preview iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .ph { position: relative; aspect-ratio: 4/3; border-radius: 10px; background: #ddd center/cover; overflow: hidden; }
+  .ph .acts { position: absolute; inset: auto 0 0 0; display: flex; justify-content: space-between; background: rgba(0,0,0,.5); }
+  .ph .acts button { border: 0; background: transparent; color: #fff; padding: 4px 6px; min-height: 30px; font-size: 14px; }
+  .ph.addph { display: flex; align-items: center; justify-content: center; border: 2px dashed #c9b99c; background: #fff; font-weight: 600; color: var(--muted); cursor: pointer; text-align: center; padding: 6px; }
+  .widebox { margin-top: 10px; }
+  .widebox .wideimg { width: 100%; aspect-ratio: 16/9; border-radius: 10px; background: #222 center/cover; }
+  input[type=range] { width: 100%; height: 36px; }
+  .sheet-bg { position: fixed; inset: 0; background: rgba(30,20,10,.5); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { background: var(--cream); width: 100%; max-width: 860px; max-height: 92vh; overflow: auto; border-radius: 20px 20px 0 0; padding: 18px 16px calc(20px + env(safe-area-inset-bottom)); }
+  @media (min-width: 700px) { .sheet-bg { align-items: center; } .sheet { border-radius: 20px; } }
+  .sheet h3 { margin: 0 0 10px; }
+  .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 6px; }
+  .pick-grid button { aspect-ratio: 1; border: 0; border-radius: 8px; background: #ddd; padding: 0; overflow: hidden; }
+  .pick-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .problems li { margin: 6px 0; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: max-content; background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; z-index: 80; max-width: 92vw; box-shadow: 0 4px 16px rgba(0,0,0,.3); }
+  .both { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .hist { display: flex; gap: 10px; align-items: center; }
+  .hist .when { font-size: 13px; color: var(--muted); }
+  .banner { background: #ffe08a; border-radius: 12px; padding: 10px 12px; margin-top: 12px; font-size: 14px; }
+  .steps li { margin: 8px 0; }
+  .conf { border: 2px solid var(--line); border-radius: 12px; padding: 10px; margin: 10px 0; background: #fff; }
+  .conf pre { white-space: pre-wrap; font-size: 12px; background: var(--paper); padding: 8px; border-radius: 8px; max-height: 160px; overflow: auto; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header><div class="row">
+  <div class="ttl"><h1>Panatieri's TV</h1><span class="count" id="count"></span></div>
+  <button class="btn small ghost" id="discardBtn" style="color:#fff;border-color:rgba(255,255,255,.5)">Discard</button>
+  <button class="btn" id="publishBtn">Publish</button>
+</div></header>
+<div class="wrap" id="app"><p style="margin-top:30px">Loading…</p></div>
+<input type="file" id="fileIn" accept="image/*" class="hidden">
+
+<script src="../playlist.js"></script>
+<script src="core.js"></script>
+<script src="github.js"></script>
+<script>
+(function () {
+  'use strict';
+  const T = window.TVCore, G = window.TVGitHub;
+  const params = new URLSearchParams(location.search);
+  const MOCK = params.has('mock');
+  const BRANCH = params.get('branch') || 'main';
+  const OWNER = 'jaylaantaylor-boop', REPO = 'panatieris-tv';
+  const P = 'panatieris-tv-admin-v1';
+  const SCOPE = P + ':' + (MOCK ? 'mock' : BRANCH);
+  const K = { key: P + ':key' + (MOCK ? ':mock' : ''), expires: P + ':expires' }; // only these two small things go in shared localStorage
+  const $ = (s, el) => (el || document).querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const app = $('#app');
+
+  const S = { client: null, fake: null, base: null, draft: null, head: null, baseText: '', paths: new Set(), tab: 1, editing: null, pending: {}, urls: {} };
+
+  // ---------------- small helpers ----------------
+  function toast(msg, ms) {
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+    document.body.appendChild(t); setTimeout(() => t.remove(), ms || 3500);
+  }
+  function sheet(html, onReady) {
+    const bg = document.createElement('div'); bg.className = 'sheet-bg';
+    bg.innerHTML = '<div class="sheet">' + html + '</div>';
+    bg.addEventListener('click', (e) => { if (e.target === bg) bg.remove(); });
+    document.body.appendChild(bg);
+    if (onReady) onReady(bg.firstChild, () => bg.remove());
+    return bg;
+  }
+  const label = (it) => it.name || it.title || (it.kind === 'logo' ? 'Logo moment' : it.id);
+  const typeName = (sec, it) => sec === 'dishes' ? ({ full: 'Full-screen photo', poster: 'Poster', pop: 'Snapshot' }[it.style || 'pop'])
+    : sec === 'menus' ? 'Menu list' : sec === 'family' ? 'Family' : sec === 'videos' ? 'Video'
+    : ({ fun: 'Card', collage: 'Collage', reel: 'Photo reel', logo: 'Logo', lunch: 'Lunch (11–3 only)' }[it.kind] || 'Card');
+  const firstPhoto = (it) => it.photo || (it.photos || [])[0] || (it.kind === 'logo' ? 'assets/logo.png' : '');
+  const url = (p) => !p ? '' : S.urls[p] || ('../' + p + (S.draft && S.draft.settings.version ? '?v=' + S.draft.settings.version : ''));
+  const onTv = (sec, it, tv) => {
+    const t = it.tv;
+    if (t === undefined) return sec === 'cards' || sec === 'family';
+    return t === tv || t === 'both';
+  };
+  function findItem(id) {
+    for (const sec of T.SECTIONS) { const i = (S.draft[sec] || []).findIndex((x) => x.id === id); if (i >= 0) return { sec, i, it: S.draft[sec][i] }; }
+    return null;
+  }
+
+  // ---------------- saving work in this browser ----------------
+  // Work in progress is kept in this page's own IndexedDB database, not in the
+  // localStorage the inventory apps on the same site share (that one fills up).
+  function saveFailed() {
+    if ($('#saveWarn')) return;
+    const b = document.createElement('div'); b.id = 'saveWarn'; b.className = 'banner';
+    b.style.cssText = 'position:fixed;left:10px;right:10px;bottom:10px;z-index:90;font-weight:600';
+    b.textContent = "This device couldn't save your changes. Publish soon — unpublished changes will be lost if you close this page.";
+    document.body.appendChild(b);
+  }
+  function saveDraft() {
+    IDB.putState('draft', S.draft).catch(saveFailed);
+    updateBar();
+  }
+  function saveBase() {
+    Promise.all([IDB.putState('base', S.base), IDB.putState('head', S.head), IDB.putState('baseText', S.baseText)]).catch(saveFailed);
+  }
+  // Photos waiting to be published live in this page's own IndexedDB (not the storage other apps share).
+  const IDB = {
+    db: null,
+    open() {
+      if (this.db) return Promise.resolve(this.db);
+      return new Promise((res, rej) => {
+        const r = indexedDB.open('panatieris-tv-admin', 2);
+        r.onupgradeneeded = () => {
+          if (!r.result.objectStoreNames.contains('photos')) r.result.createObjectStore('photos');
+          if (!r.result.objectStoreNames.contains('state')) r.result.createObjectStore('state');
+        };
+        r.onsuccess = () => { this.db = r.result; res(this.db); };
+        r.onerror = () => rej(r.error);
+      });
+    },
+    async tx(mode, fn, store) { const db = await this.open(); const st = store || 'photos'; return new Promise((res, rej) => { const t = db.transaction(st, mode); const out = fn(t.objectStore(st)); t.oncomplete = () => res(out && out.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); },
+    putState(k, v) { return this.tx('readwrite', (s) => s.put(v, SCOPE + '|' + k), 'state'); },
+    getState(k) { return this.tx('readonly', (s) => s.get(SCOPE + '|' + k), 'state'); },
+    async clearState() { for (const k of ['draft', 'base', 'head', 'baseText']) await this.tx('readwrite', (s) => s.delete(SCOPE + '|' + k), 'state'); },
+    put(k, v) { return this.tx('readwrite', (s) => s.put(v, SCOPE + '|' + k)); },
+    del(k) { return this.tx('readwrite', (s) => s.delete(SCOPE + '|' + k)); },
+    async all() {
+      const db = await this.open();
+      return new Promise((res) => {
+        const out = {}; const t = db.transaction('photos', 'readonly'); const c = t.objectStore('photos').openCursor();
+        c.onsuccess = () => { const cur = c.result; if (!cur) return res(out); const k = String(cur.key); if (k.startsWith(SCOPE + '|')) out[k.slice(SCOPE.length + 1)] = cur.value; cur.continue(); };
+        c.onerror = () => res(out);
+      });
+    },
+    async clear() { const all = await this.all(); for (const k of Object.keys(all)) await this.del(k); },
+  };
+  async function addPending(path, blob) {
+    S.pending[path] = blob;
+    if (S.urls[path]) URL.revokeObjectURL(S.urls[path]);
+    S.urls[path] = URL.createObjectURL(blob);
+    await IDB.put(path, blob);
+  }
+
+  // ---------------- photos: resize and crop in the browser ----------------
+  function loadImage(blob) {
+    return new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => res(img);
+      img.onerror = () => rej(new Error("That photo couldn't be opened here. Try a JPG, or take the photo on your phone."));
+      img.src = URL.createObjectURL(blob);
+    });
+  }
+  function canvasBlob(c) { return new Promise((res) => c.toBlob(res, 'image/jpeg', 0.85)); }
+  async function makeMain(img) {
+    const s = T.fitSize(img.naturalWidth, img.naturalHeight, 1920);
+    const c = document.createElement('canvas'); c.width = s.w; c.height = s.h;
+    c.getContext('2d').drawImage(img, 0, 0, s.w, s.h);
+    return canvasBlob(c);
+  }
+  async function makeWide(img, focusY) {
+    const w = img.naturalWidth, h = img.naturalHeight;
+    let cw = w, ch = Math.round(w * 9 / 16);
+    if (ch > h) { ch = h; cw = Math.round(h * 16 / 9); }
+    const x = Math.round((w - cw) / 2), y = Math.round((h - ch) * (focusY == null ? 0.5 : focusY));
+    const c = document.createElement('canvas'); c.width = 1920; c.height = 1080;
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+    g.drawImage(img, x, y, cw, ch, 0, 0, 1920, 1080);
+    return canvasBlob(c);
+  }
+  function freePath(path) {
+    let p = path, n = 2;
+    while (S.paths.has(p) || S.pending[p]) { p = path.replace(/\.jpg$/, '-' + n++ + '.jpg'); }
+    return p;
+  }
+  const folderRank = (p) => ['assets/uploads/', 'assets/food/', 'assets/family/', 'assets/album/', 'assets/catering/'].findIndex((f) => p.startsWith(f)) + 1 || 9;
+  // Ask for a photo: returns { path, blob? } — a new upload or a photo already on the site.
+  function choosePhoto() {
+    return new Promise((resolve) => {
+      const site = [...S.paths].filter((p) => /^assets\/.+\.(jpe?g|png)$/i.test(p) && !/\/wide\//.test(p) && p !== 'assets/logo.png')
+        .sort((a, b) => folderRank(a) - folderRank(b) || a.localeCompare(b))
+        .concat(Object.keys(S.pending).filter((p) => !/\/wide\//.test(p)));
+      sheet('<h3>Choose a photo</h3>' +
+        '<button class="btn green add" data-up>📷 Take or upload a photo</button>' +
+        '<p class="hint" style="margin-top:14px">Or pick one already on the TVs:</p>' +
+        '<div class="pick-grid">' + site.map((p) => `<button data-p="${esc(p)}" title="${esc(p)}"><img loading="lazy" alt="" src="${esc(url(p))}"></button>`).join('') + '</div>',
+      (el, close) => {
+        const inp = $('#fileIn'); inp.value = '';
+        inp.onchange = async () => {
+          const file = inp.files[0]; if (!file) return;
+          inp.onchange = null;
+          close();
+          try {
+            const img = await loadImage(file);
+            const blob = await makeMain(img);
+            const path = freePath(T.uploadPath(file.name, new Date()));
+            await addPending(path, blob);
+            S.originals[path] = file;
+            resolve({ path, img });
+          } catch (e) { toast(e.message, 5000); resolve(null); }
+        };
+        el.querySelector('[data-up]').onclick = () => inp.click();
+        el.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { close(); resolve({ path: b.dataset.p }); }; });
+      });
+    });
+  }
+  S.originals = {};
+  async function imageFor(path) {
+    if (S.originals[path]) return loadImage(S.originals[path]);
+    if (S.pending[path]) return loadImage(S.pending[path]);
+    const r = await fetch(url(path)); if (!r.ok) throw new Error('Could not load ' + path);
+    return loadImage(await r.blob());
+  }
+  // Make (or remake) the 16:9 picture a full-screen / split slide needs.
+  async function ensureWide(it, focusY) {
+    const img = await imageFor(it.photo);
+    const blob = await makeWide(img, focusY);
+    let wpath = it.wide;
+    if (!wpath || !/^assets\/uploads\/wide\//.test(wpath)) {
+      wpath = /^assets\/uploads\//.test(it.photo) ? T.wideTwin(it.photo)
+        : freePath(T.wideTwin(T.uploadPath(it.photo.split('/').pop(), new Date())));
+    }
+    await addPending(wpath, blob);
+    it.wide = wpath; it.wideFocus = focusY == null ? 0.5 : focusY;
+  }
+  const hasReadyWide = (it) => !it.wide && /^assets\/food\//.test(it.photo || '') && S.paths.has(it.photo.replace('assets/food/', 'assets/food/wide/'));
+
+  // ---------------- top bar ----------------
+  function changeCount() {
+    if (!S.base || !S.draft) return 0;
+    const s = T.summarize(S.base, S.draft);
+    if (s === 'No changes') return 0;
+    const m = s.match(/and (\d+) more$/);
+    return s.split('; ').length + (m ? Number(m[1]) - 1 : 0);
+  }
+  function updateBar() {
+    const n = changeCount();
+    $('#count').textContent = n ? n + ' unpublished change' + (n > 1 ? 's' : '') : (MOCK ? 'TEST MODE' : BRANCH !== 'main' ? 'Branch: ' + BRANCH : 'All published');
+    $('#publishBtn').disabled = !n; $('#discardBtn').classList.toggle('hidden', !n);
+  }
+
+  // ---------------- screens ----------------
+  function render() {
+    updateBar();
+    if (S.editing) return renderEditor();
+    const tabs = '<div class="tabs">' + [[1, 'TV 1'], [2, 'TV 2'], ['settings', 'Settings'], ['history', 'History']]
+      .map(([k, l]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${l}</button>`).join('') + '</div>';
+    let body = '';
+    if (S.tab === 1 || S.tab === 2) body = renderList(S.tab);
+    else if (S.tab === 'settings') body = renderSettings();
+    else body = '<div id="hist"><p>Loading history…</p></div>';
+    app.innerHTML = tabs + body;
+    app.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { S.tab = isNaN(b.dataset.tab) ? b.dataset.tab : Number(b.dataset.tab); render(); }; });
+    if (S.tab === 1 || S.tab === 2) bindList();
+    if (S.tab === 'settings') bindSettings();
+    if (S.tab === 'history') loadHistory();
+  }
+
+  function renderList(tv) {
+    const groups = [['Featured dishes', 'dishes', () => true], ['Menu lists', 'menus', () => true], ['Family', 'family', () => true],
+      ['Cards & collages', 'cards', (x) => x.kind !== 'reel'], ['Photo reels', 'cards', (x) => x.kind === 'reel'], ['Videos', 'videos', () => true]];
+    const baseIds = {}; T.SECTIONS.forEach((s) => (S.base[s] || []).forEach((x) => { baseIds[x.id] = x; }));
+    let html = '<div class="actions" style="margin-top:0"><button class="btn small ghost" id="playBoth">▶ Play both TVs</button></div>';
+    for (const [title, sec, test] of groups) {
+      const items = (S.draft[sec] || []).filter((x) => test(x) && onTv(sec, x, tv));
+      if (!items.length) continue;
+      html += `<h2>${title}</h2>`;
+      for (const it of items) {
+        const changed = !baseIds[it.id] || !same(baseIds[it.id], it);
+        const dates = it.from || it.until ? `<span class="badge">📅 ${esc(it.from || '…')} → ${esc(it.until || '…')}</span>` : '';
+        const both = (it.tv === 'both' || (it.tv === undefined && (sec === 'cards' || sec === 'family'))) ? '<span class="badge">Both TVs</span>' : '';
+        html += `<div class="row-item ${it.hidden ? 'off' : ''}">` +
+          `<img class="thumb" loading="lazy" alt="" src="${esc(url(firstPhoto(it)))}">` +
+          `<div class="info" data-edit="${esc(it.id)}"><div class="name">${esc(label(it))}</div>` +
+          `<div class="meta">${esc(typeName(sec, it))}${both}${dates}${changed ? '<span class="badge edit">changed</span>' : ''}${it.draft ? '<span class="badge">not ready</span>' : ''}</div></div>` +
+          `<label class="switch" title="On the TV"><input type="checkbox" aria-label="Show ${esc(label(it))} on the TV" data-toggle="${esc(it.id)}" ${it.hidden ? '' : 'checked'}><span></span></label></div>`;
+      }
+    }
+    html += '<button class="btn red add" id="addBtn">+ Add a slide</button>';
+    return html;
+  }
+  function bindList() {
+    app.querySelectorAll('[data-toggle]').forEach((c) => {
+      c.onchange = () => { const f = findItem(c.dataset.toggle); if (c.checked) delete f.it.hidden; else f.it.hidden = true; saveDraft(); render(); };
+    });
+    app.querySelectorAll('[data-edit]').forEach((d) => { d.onclick = () => { S.editing = d.dataset.edit; render(); window.scrollTo(0, 0); }; });
+    $('#addBtn').onclick = addSlide;
+    $('#playBoth').onclick = playBoth;
+  }
+
+  function addSlide() {
+    const types = [
+      ['dish-full', 'Dish · full-screen photo'], ['dish-pop', 'Dish · snapshot (shown in pairs)'], ['dish-poster', 'Dish · poster'],
+      ['fun', 'Card with a photo'], ['collage', 'Collage of 4 photos'], ['reel', 'Scrolling photo reel'], ['menu', 'Menu list'], ['family', 'Family member'],
+    ];
+    sheet('<h3>Add a slide to TV ' + S.tab + '</h3>' + types.map(([k, l]) => `<button class="btn ghost add" data-t="${k}" style="margin-top:8px;text-align:left">${l}</button>`).join(''), (el, close) => {
+      el.querySelectorAll('[data-t]').forEach((b) => {
+        b.onclick = () => {
+          const k = b.dataset.t, id = k.split('-')[0] + '-' + Date.now().toString(36);
+          let sec = 'cards', it;
+          if (k.startsWith('dish')) { sec = 'dishes'; it = { id, tv: S.tab, style: k.split('-')[1], kicker: 'Ever tried our…', name: '', tagline: '', photo: '', sticker: 'TRY IT!' }; }
+          else if (k === 'fun') it = { id, tv: S.tab, kind: 'fun', script: '', title: '', body: '', photo: '', sticker: '' };
+          else if (k === 'collage') it = { id, tv: S.tab, kind: 'collage', script: '', title: '', body: '', photos: [] };
+          else if (k === 'reel') it = { id, tv: S.tab, kind: 'reel', script: '', title: '', photos: [] };
+          else if (k === 'menu') { sec = 'menus'; it = { id, tv: S.tab, script: '', title: '', items: [] }; }
+          else { sec = 'family'; it = { id, tv: 'both', name: '', role: '', story: '', photo: '' }; }
+          S.draft[sec] = S.draft[sec] || []; S.draft[sec].push(it);
+          saveDraft(); close(); S.editing = id; render();
+        };
+      });
+    });
+  }
+
+  // ---------------- editor ----------------
+  const FIELDS = {
+    dishes: [['kicker', 'Small line on top', 'e.g. Ever tried our…'], ['name', 'Dish name'], ['tagline', 'Description'], ['sticker', 'Sticker word', 'e.g. TRY IT!']],
+    menus: [['script', 'Handwritten line on top'], ['title', 'Title'], ['note', 'Small note (optional)']],
+    family: [['name', 'Name'], ['role', 'Role', 'e.g. Owner · Born in Italy'], ['story', 'Short story'], ['quote', 'Their own words (optional — shows instead of the story)'], ['cap', 'Photo caption (optional)']],
+    fun: [['script', 'Handwritten line on top'], ['title', 'Title'], ['body', 'Text'], ['sticker', 'Sticker word (optional)'], ['cap', 'Photo caption (optional)']],
+    lunch: [['script', 'Handwritten line on top'], ['title', 'Title'], ['body', 'Text'], ['sticker', 'Sticker word (optional)']],
+    collage: [['script', 'Handwritten line on top'], ['title', 'Title'], ['body', 'Text']],
+    reel: [['script', 'Handwritten line on top'], ['title', 'Title']],
+    logo: [['title', 'Big line'], ['body', 'Small line']],
+  };
+  function fieldSet(sec, it) { return sec === 'cards' ? FIELDS[it.kind] || FIELDS.fun : FIELDS[sec] || []; }
+  const LONG = { tagline: 1, story: 1, body: 1, quote: 1 };
+
+  function renderEditor() {
+    const f = findItem(S.editing);
+    if (!f) { S.editing = null; return render(); }
+    const { sec, it } = f;
+    const tv = (it.tv === 1 || it.tv === 2) ? it.tv : S.tab === 2 ? 2 : 1;
+    let h = '<div class="actions" style="margin-top:14px"><button class="btn small ghost" id="back">← Back to the list</button></div>';
+    h += `<div class="card"><div class="preview" id="pv"></div><p class="hint">Preview on TV ${tv} — exactly how the TV will draw it.${sec === 'dishes' && (!it.style || it.style === 'pop') && S.draft.settings.duo ? ' Snapshot dishes are shown two at a time, so you\'ll see its partner too.' : ''}</p></div>`;
+    h += '<div class="card">';
+    if (sec === 'dishes') {
+      h += '<label class="f">Look</label><div class="seg" id="style">' + [['full', 'Full-screen'], ['pop', 'Snapshot'], ['poster', 'Poster']]
+        .map(([k, l]) => `<button data-v="${k}" class="${(it.style || 'pop') === k ? 'on' : ''}">${l}</button>`).join('') + '</div>';
+    }
+    for (const [k, l, ph] of fieldSet(sec, it)) {
+      h += `<label class="f">${esc(l)}</label>` + (LONG[k]
+        ? `<textarea data-k="${k}" placeholder="${esc(ph || '')}" style="min-height:80px">${esc(it[k] || '')}</textarea>`
+        : `<input type="text" data-k="${k}" value="${esc(it[k] || '')}" placeholder="${esc(ph || '')}">`);
+    }
+    if (sec === 'menus') {
+      if (it.groups) it.groups.forEach((g, gi) => {
+        h += `<label class="f">Column ${gi + 1} heading</label><input type="text" data-g="${gi}" value="${esc(g.title)}">` +
+          `<label class="f">Column ${gi + 1} items (one per line)</label><textarea data-gi="${gi}">${esc(g.items.join('\n'))}</textarea>`;
+      });
+      else h += `<label class="f">Items (one per line)</label><textarea data-items style="min-height:200px">${esc((it.items || []).join('\n'))}</textarea>`;
+    }
+    if (sec === 'family') h += `<label class="f">Favorite dishes (one per line, optional)</label><textarea data-favs>${esc((it.favorites || []).join('\n'))}</textarea>`;
+    h += '</div>';
+
+    // photos
+    const multi = it.kind === 'collage' || it.kind === 'reel';
+    if (it.kind !== 'logo' && sec !== 'videos') {
+      h += '<div class="card"><label class="f" style="margin-top:0">' + (multi ? (it.kind === 'collage' ? 'Photos (the first 4 show)' : 'Photos in the reel') : 'Photo') + '</label>';
+      if (multi) {
+        h += '<div class="photos">' + (it.photos || []).map((p, i) => `<div class="ph" style="background-image:url('${esc(url(p))}')"><div class="acts"><button data-pl="${i}">◀</button><button data-px="${i}">✕</button><button data-pr="${i}">▶</button></div></div>`).join('') +
+          '<div class="ph addph" id="addPh">+ Add photo</div></div>';
+      } else {
+        h += `<div class="photos"><div class="ph" style="background-image:url('${esc(url(it.photo))}')"></div><div class="ph addph" id="setPh">${it.photo ? 'Change photo' : '+ Add photo'}</div></div>`;
+        if (sec === 'menus') h += '<p class="hint">Menu lists show a small photo only when the list is short.</p>';
+      }
+      if (sec === 'dishes' && it.photo && T.needsWide(it, sec, S.draft.settings)) {
+        const ready = hasReadyWide(it);
+        h += '<div class="widebox"><label class="f">TV-shaped (wide) picture</label>' +
+          (ready ? '<p class="hint">Using the ready-made wide photo. Want to frame it differently? Use the slider.</p>' : '<p class="hint">This look fills the whole TV, so the photo is cut to a wide shape. Slide to move the picture up or down.</p>') +
+          `<div class="wideimg" id="wideImg" style="background-image:url('${esc(url(ready ? it.photo.replace('assets/food/', 'assets/food/wide/') : it.wide))}')"></div>` +
+          `<input type="range" id="focus" min="0" max="1" step="0.05" value="${it.wideFocus == null ? 0.5 : it.wideFocus}"><div class="grid2 hint"><span>⬆ show more top</span><span style="text-align:right">show more bottom ⬇</span></div>` +
+          (!ready && !it.wide ? '<button class="btn green small" id="makeWide">Make the wide picture</button>' : '') + '</div>';
+      }
+      h += '</div>';
+    }
+
+    // where & when
+    h += '<div class="card"><label class="f" style="margin-top:0">Which TV</label><div class="seg" id="tvSeg">' +
+      [[1, 'TV 1'], [2, 'TV 2'], ['both', 'Both']].map(([k, l]) => {
+        const cur = it.tv === undefined ? ((sec === 'cards' || sec === 'family') ? 'both' : 1) : it.tv;
+        return `<button data-v="${k}" class="${String(cur) === String(k) ? 'on' : ''}">${l}</button>`;
+      }).join('') + '</div>' +
+      '<label class="f">Show only between these dates (optional)</label><div class="grid2">' +
+      `<input type="date" data-date="from" value="${esc(it.from || '')}"><input type="date" data-date="until" value="${esc(it.until || '')}"></div>` +
+      '<p class="hint">Leave empty to show it every day. Both days are included.</p>' +
+      (sec === 'family' ? `<label class="f"><input type="checkbox" id="draftChk" ${it.draft ? 'checked' : ''}> Not ready yet (keep it off the TVs)</label>` : '') +
+      '</div>';
+
+    h += '<div class="actions">' +
+      `<button class="btn ${it.hidden ? 'green' : 'ghost'}" id="onoff">${it.hidden ? 'Turn on' : 'Turn off'}</button>` +
+      '<button class="btn ghost" id="up">Move earlier</button><button class="btn ghost" id="down">Move later</button>' +
+      '<button class="btn ghost" id="remove" style="color:var(--red)">Remove slide</button></div>';
+    app.innerHTML = h;
+    bindEditor(f, tv);
+  }
+
+  let pvTimer = null;
+  function refreshPreview(tv) { clearTimeout(pvTimer); pvTimer = setTimeout(() => mountPreview($('#pv'), tv, S.editing), 500); }
+
+  function bindEditor(f, tv) {
+    const { sec, it } = f;
+    const changed = (rerender) => { saveDraft(); if (rerender) renderEditor(); else refreshPreview(tv); };
+    $('#back').onclick = () => { S.editing = null; render(); };
+    app.querySelectorAll('[data-k]').forEach((el) => {
+      el.oninput = () => { const v = el.value; if (v.trim() === '' && el.dataset.k !== 'name' && el.dataset.k !== 'title') delete it[el.dataset.k]; else it[el.dataset.k] = v; changed(); };
+    });
+    const lines = (v) => v.split('\n').map((x) => x.trim()).filter(Boolean);
+    const items = $('[data-items]'); if (items) items.oninput = () => { it.items = lines(items.value); changed(); };
+    app.querySelectorAll('[data-g]').forEach((el) => { el.oninput = () => { it.groups[+el.dataset.g].title = el.value; changed(); }; });
+    app.querySelectorAll('[data-gi]').forEach((el) => { el.oninput = () => { it.groups[+el.dataset.gi].items = lines(el.value); changed(); }; });
+    const favs = $('[data-favs]'); if (favs) favs.oninput = () => { const v = lines(favs.value); if (v.length) it.favorites = v; else delete it.favorites; changed(); };
+    const st = $('#style'); if (st) st.querySelectorAll('button').forEach((b) => { b.onclick = () => { it.style = b.dataset.v; changed(true); }; });
+    $('#tvSeg').querySelectorAll('button').forEach((b) => { b.onclick = () => { it.tv = b.dataset.v === 'both' ? 'both' : Number(b.dataset.v); changed(true); }; });
+    app.querySelectorAll('[data-date]').forEach((el) => { el.onchange = () => { if (el.value) it[el.dataset.date] = el.value; else delete it[el.dataset.date]; changed(); }; });
+    const dc = $('#draftChk'); if (dc) dc.onchange = () => { if (dc.checked) it.draft = true; else delete it.draft; changed(); };
+    $('#onoff').onclick = () => { if (it.hidden) delete it.hidden; else it.hidden = true; changed(true); };
+    const move = (d) => {
+      const arr = S.draft[sec], reel = it.kind === 'reel';
+      let j = f.i + d;
+      while (j >= 0 && j < arr.length && !(onTv(sec, arr[j], tv) && (arr[j].kind === 'reel') === reel)) j += d;
+      if (j < 0 || j >= arr.length) return toast(d < 0 ? 'Already first' : 'Already last', 1200);
+      arr[f.i] = arr[j]; arr[j] = it;
+      changed(true); toast(d < 0 ? 'Moved earlier' : 'Moved later', 1200);
+    };
+    $('#up').onclick = () => move(-1); $('#down').onclick = () => move(1);
+    $('#remove').onclick = () => {
+      sheet(`<h3>Remove "${esc(label(it))}"?</h3><p>It comes off both TVs when you publish. You can bring it back from History later.</p><p class="hint">Just want it off for now? Use <b>Turn off</b> instead.</p><div class="actions"><button class="btn red" data-y>Remove</button><button class="btn ghost" data-n>Keep it</button></div>`, (el, close) => {
+        el.querySelector('[data-y]').onclick = () => { S.draft[sec].splice(f.i, 1); S.editing = null; saveDraft(); close(); render(); };
+        el.querySelector('[data-n]').onclick = close;
+      });
+    };
+    const setPh = $('#setPh');
+    if (setPh) setPh.onclick = async () => {
+      const r = await choosePhoto(); if (!r) return;
+      it.photo = r.path; delete it.wide; delete it.wideFocus;
+      if (T.needsWide(it, sec, S.draft.settings) && !hasReadyWide(it)) { try { await ensureWide(it, 0.5); } catch (e) { toast(e.message, 5000); } }
+      changed(true);
+    };
+    const addPh = $('#addPh');
+    if (addPh) addPh.onclick = async () => { const r = await choosePhoto(); if (!r) return; it.photos = (it.photos || []).concat(r.path); changed(true); };
+    app.querySelectorAll('[data-px]').forEach((b) => { b.onclick = () => { it.photos.splice(+b.dataset.px, 1); changed(true); }; });
+    const swapPh = (i, j) => { if (j < 0 || j >= it.photos.length) return; const t = it.photos[i]; it.photos[i] = it.photos[j]; it.photos[j] = t; changed(true); };
+    app.querySelectorAll('[data-pl]').forEach((b) => { b.onclick = () => swapPh(+b.dataset.pl, +b.dataset.pl - 1); });
+    app.querySelectorAll('[data-pr]').forEach((b) => { b.onclick = () => swapPh(+b.dataset.pr, +b.dataset.pr + 1); });
+    const mw = $('#makeWide'); if (mw) mw.onclick = async () => { try { await ensureWide(it, 0.5); changed(true); } catch (e) { toast(e.message, 5000); } };
+    const focus = $('#focus');
+    if (focus) {
+      let busy = false, again = false;
+      const run = async () => {
+        if (busy) { again = true; return; } busy = true;
+        try { await ensureWide(it, Number(focus.value)); $('#wideImg').style.backgroundImage = `url('${url(it.wide)}')`; saveDraft(); refreshPreview(tv); }
+        catch (e) { toast(e.message, 5000); }
+        busy = false; if (again) { again = false; run(); }
+      };
+      focus.oninput = run;
+    }
+    mountPreview($('#pv'), tv, it.id);
+  }
+
+  // ---------------- live preview (the real TV player in a frame) ----------------
+  function previewContent(onlyId) {
+    const c = clone(S.draft);
+    const swap = (p) => (p && S.urls[p] ? S.urls[p] : p);
+    for (const sec of T.SECTIONS) for (const x of c[sec] || []) {
+      if (x.photo) x.photo = swap(x.photo);
+      if (x.wide) x.wide = swap(x.wide);
+      if (x.photos) x.photos = x.photos.map(swap);
+      if (x.id === onlyId) { delete x.hidden; delete x.from; delete x.until; delete x.draft; }
+    }
+    return c;
+  }
+  const frames = new Map();
+  window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin || !e.data || e.data.type !== 'tv-ready') return;
+    const onlyId = frames.get(e.source);
+    if (onlyId === undefined) return;
+    e.source.postMessage({ type: 'tv-content', content: previewContent(onlyId) }, location.origin);
+  });
+  function mountPreview(box, tv, onlyId) {
+    if (!box) return;
+    const f = findItem(onlyId || '');
+    const lunch = f && f.it.kind === 'lunch' ? '&at=12:00' : '';
+    box.innerHTML = '';
+    const ifr = document.createElement('iframe');
+    ifr.src = `../?tv=${tv}&preview&static&nosync${onlyId ? '&only=' + encodeURIComponent(onlyId) : ''}${lunch}`;
+    box.appendChild(ifr);
+    frames.set(ifr.contentWindow, onlyId || null);
+  }
+  function playBoth() {
+    sheet('<h3>Both TVs (with your unpublished changes)</h3><div class="both"><div class="preview" id="pb1"></div><div class="preview" id="pb2"></div></div><p class="hint">TV 1 on the left, TV 2 on the right. The two-TV moments are skipped here.</p><button class="btn ghost add" data-c>Close</button>', (el, close) => {
+      mountPreview(el.querySelector('#pb1'), 1, null); mountPreview(el.querySelector('#pb2'), 2, null);
+      el.querySelector('[data-c]').onclick = close;
+    });
+  }
+
+  // ---------------- settings ----------------
+  function renderSettings() {
+    const s = S.draft.settings, sync = s.sync || {}, m = sync.moments || [];
+    const num = (k, l) => `<div><label class="f">${l}</label><input type="number" min="3" max="60" data-s="${k}" value="${esc(s[k] || '')}"></div>`;
+    const exp = localStorage.getItem(K.expires) || '';
+    return '<div class="card"><h3 style="margin-top:0">How long each slide stays up (seconds)</h3><div class="grid2">' +
+      num('slideSeconds', 'Dishes, family & cards') + num('listSeconds', 'Menu lists') + num('duoSeconds', 'Two-dish split') + num('collageSeconds', 'Collages') + num('reelSeconds', 'Photo reels (minimum)') + '</div></div>' +
+      '<div class="card"><h3 style="margin-top:0">Lunch slide hours</h3><div class="grid2">' +
+      `<div><label class="f">Starts</label><input type="text" data-s="lunchStart" value="${esc(s.lunchStart || '11:00')}" placeholder="11:00"></div>` +
+      `<div><label class="f">Ends</label><input type="text" data-s="lunchEnd" value="${esc(s.lunchEnd || '15:00')}" placeholder="15:00"></div></div></div>` +
+      '<div class="card"><h3 style="margin-top:0">Two-TV moments</h3><p class="hint">Every couple of minutes both TVs play one big moment together. Untick all to switch them off.</p>' +
+      [['roll', 'Pizza rolls across both TVs'], ['wall', 'Wall of pizza tiles'], ['flag', 'Italian flag + Benvenuti']].map(([k, l]) =>
+        `<label class="f" style="font-weight:400;color:var(--ink)"><input type="checkbox" data-mo="${k}" ${m.includes(k) ? 'checked' : ''}> ${l}</label>`).join('') + '</div>' +
+      '<div class="card"><h3 style="margin-top:0">Your GitHub key</h3>' +
+      (MOCK ? '<p class="hint">Test mode — nothing here touches the real TVs.</p>' : `<p>Connected to <b>${OWNER}/${REPO}</b>${BRANCH !== 'main' ? ' (branch ' + esc(BRANCH) + ')' : ''}.</p>`) +
+      `<label class="f">Key expires on</label><input type="date" id="expires" value="${esc(exp)}">` +
+      '<p class="hint">When it expires, make a new one the same way and paste it in.</p>' +
+      '<div class="actions"><button class="btn ghost" id="forget" style="color:var(--red)">Forget key on this device</button></div></div>';
+  }
+  function bindSettings() {
+    const s = S.draft.settings;
+    app.querySelectorAll('[data-s]').forEach((el) => {
+      el.onchange = () => {
+        const k = el.dataset.s;
+        if (el.type === 'number') { const v = Math.round(Number(el.value)); if (v >= 3 && v <= 60) s[k] = v; else { toast('Pick between 3 and 60 seconds'); el.value = s[k]; return; } }
+        else { if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(el.value.trim())) { toast('Use a time like 11:00 or 15:00'); el.value = s[k]; return; } s[k] = el.value.trim(); }
+        saveDraft();
+      };
+    });
+    app.querySelectorAll('[data-mo]').forEach((el) => {
+      el.onchange = () => {
+        s.sync = s.sync || { every: 120, seconds: 10, leftTv: 1, moments: [] };
+        const all = ['roll', 'wall', 'flag'];
+        const cur = new Set(s.sync.moments || []); if (el.checked) cur.add(el.dataset.mo); else cur.delete(el.dataset.mo);
+        s.sync.moments = all.filter((x) => cur.has(x));
+        saveDraft();
+      };
+    });
+    $('#expires').onchange = (e) => localStorage.setItem(K.expires, e.target.value);
+    $('#forget').onclick = () => {
+      sheet('<h3>Forget the key on this device?</h3><p>Your unpublished changes stay saved here. You\'ll need to paste a key again to publish.</p><div class="actions"><button class="btn red" data-y>Forget it</button><button class="btn ghost" data-n>Cancel</button></div>', (el, close) => {
+        el.querySelector('[data-y]').onclick = () => { localStorage.removeItem(K.key); close(); start(); };
+        el.querySelector('[data-n]').onclick = close;
+      });
+    };
+  }
+
+  // ---------------- history ----------------
+  async function loadHistory() {
+    const box = $('#hist');
+    try {
+      const list = await S.client.history('slides.js', 15);
+      box.innerHTML = '<p class="hint">The last times the slideshow was published. "Load this version" puts it in the editor — check it, then press Publish to send it to the TVs.</p>' +
+        list.map((c, i) => `<div class="row-item hist"><div class="info"><div class="name">${esc(c.message.split('\n')[0])}</div><div class="when">${esc(new Date(c.date).toLocaleString())}${i === 0 ? ' · on the TVs now' : ''}</div></div>` +
+          (i ? `<button class="btn small ghost" data-sha="${c.sha}" data-date="${esc(new Date(c.date).toLocaleString())}">Load this version</button>` : '') + '</div>').join('');
+      box.querySelectorAll('[data-sha]').forEach((b) => {
+        b.onclick = async () => {
+          const n = changeCount();
+          if (n && !confirm(`This replaces your ${n} unpublished change${n > 1 ? 's' : ''}. Continue?`)) return;
+          try {
+            const text = await S.client.readFileAt('slides.js', b.dataset.sha);
+            const old = T.parseSlidesJs(text);
+            old.settings.version = S.draft.settings.version;
+            S.draft = old; saveDraft(); S.tab = 1; render();
+            toast('Loaded the version from ' + b.dataset.date + '. Press Publish to put it back on the TVs.', 6000);
+          } catch (e) { toast(e.message, 6000); }
+        };
+      });
+    } catch (e) { box.innerHTML = `<p>${esc(e.message)}</p>`; }
+  }
+
+  // ---------------- publish ----------------
+  async function publish() {
+    const allPaths = new Set([...S.paths, ...Object.keys(S.pending)]);
+    const v = T.validate(S.draft, allPaths, new Date());
+    if (!v.ok) {
+      sheet('<h3>Can\'t publish yet</h3><ul class="problems">' + v.problems.map((p) => `<li>${esc(p)}</li>`).join('') + '</ul><button class="btn ghost add" data-c>OK, I\'ll fix it</button>', (el, close) => { el.querySelector('[data-c]').onclick = close; });
+      return;
+    }
+    const summary = T.summarize(S.base, S.draft);
+    sheet(`<h3>Publish to the TVs?</h3><p>${esc(summary)}</p><p class="hint">The TVs pick it up within about 15 minutes.</p><div class="actions"><button class="btn red" data-y>Publish</button><button class="btn ghost" data-n>Not yet</button></div>`, (el, close) => {
+      el.querySelector('[data-n]').onclick = close;
+      el.querySelector('[data-y]').onclick = async (e) => {
+        e.target.disabled = true; e.target.textContent = 'Publishing…';
+        try { await doPublish(summary); close(); }
+        catch (err) { close(); handlePublishError(err); }
+      };
+    });
+  }
+  async function doPublish(summary) {
+    const next = clone(S.draft);
+    next.settings.version = (Number(next.settings.version) || 0) + 1;
+    const used = new Set(T.photoRefs(next).map((r) => r.path));
+    const files = [];
+    for (const p of Object.keys(S.pending)) {
+      if (!used.has(p)) continue;
+      const b = new Uint8Array(await S.pending[p].arrayBuffer()); let s = '';
+      for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+      files.push({ path: p, base64: btoa(s) });
+    }
+    const text = T.serializeSlidesJs(next);
+    files.push({ path: 'slides.js', text });
+    let baseOk = false; try { baseOk = T.tvAccepts(T.parseSlidesJs(S.baseText)); } catch (e) { baseOk = false; }
+    if (baseOk) files.push({ path: 'slides-good.js', text: S.baseText }); // otherwise keep the existing backup
+    const sha = await S.client.commit({ files, message: summary, expectHead: S.head });
+    files.forEach((x) => S.paths.add(x.path));
+    S.base = next; S.draft = clone(next); S.head = sha; S.baseText = text;
+    S.pending = {}; S.originals = {}; // blob URLs in S.urls are kept so new photos still show while GitHub catches up
+    await IDB.clear(); saveBase(); saveDraft(); render();
+    toast(MOCK ? 'Published to the TEST copy.' : 'Published! The TVs will show it within about 15 minutes.', 5000);
+  }
+  async function handlePublishError(err) {
+    if (err instanceof G.KeyError) {
+      if (err.status === 401) { toast(err.message, 7000); localStorage.removeItem(K.key); return start(); }
+      return toast("GitHub refused to save with this key. Check it has Contents: Read and write for panatieris-tv (Settings → Forget key, then make a new one). Your changes are still here.", 9000);
+    }
+    if (err instanceof G.ConflictError) {
+      try {
+        const head = await S.client.getHead();
+        const theirs = await S.client.readFile('slides.js');
+        const theirsC = T.parseSlidesJs(theirs.text);
+        const m = T.merge3(S.base, S.draft, theirsC);
+        const adopt = (content) => {
+          S.base = theirsC; S.baseText = theirs.text; S.head = head; S.draft = content; saveBase(); saveDraft(); render();
+          toast('The TVs had newer changes — I combined them with yours. Check it, then Publish again.', 7000);
+        };
+        S.paths = await S.client.listPaths();
+        if (!m.conflicts.length) return adopt(m.content);
+        const choice = {};
+        sheet('<h3>Both of you changed the same slide</h3><p class="hint">Someone changed these slides on GitHub while you were editing. Pick which version to keep for each.</p>' +
+          m.conflicts.map((c, i) => `<div class="conf"><b>${esc(label(c.mine))}</b><div class="seg" style="margin:8px 0"><button data-ci="${i}" data-w="mine" class="on">Keep mine</button><button data-ci="${i}" data-w="theirs">Keep theirs</button></div>` +
+            `<details><summary class="hint">Show both</summary><p class="hint">Mine</p><pre>${esc(JSON.stringify(c.mine, null, 1))}</pre><p class="hint">Theirs</p><pre>${esc(JSON.stringify(c.theirs, null, 1))}</pre></details></div>`).join('') +
+          '<button class="btn red add" data-done>Done</button>', (el, close) => {
+          m.conflicts.forEach((c) => { choice[c.section + ':' + c.id] = 'mine'; });
+          el.querySelectorAll('[data-ci]').forEach((b) => {
+            b.onclick = () => {
+              const c = m.conflicts[+b.dataset.ci]; choice[c.section + ':' + c.id] = b.dataset.w;
+              el.querySelectorAll(`[data-ci="${b.dataset.ci}"]`).forEach((x) => x.classList.toggle('on', x === b));
+            };
+          });
+          el.querySelector('[data-done]').onclick = () => { close(); adopt(T.resolve(m, choice)); };
+        });
+      } catch (e) { toast(e.message, 7000); }
+      return;
+    }
+    toast(err.message || String(err), 7000);
+  }
+
+  $('#publishBtn').onclick = publish;
+  $('#discardBtn').onclick = () => {
+    sheet('<h3>Throw away your unpublished changes?</h3><p>The TVs keep showing what\'s published now.</p><div class="actions"><button class="btn red" data-y>Throw them away</button><button class="btn ghost" data-n>Keep editing</button></div>', (el, close) => {
+      el.querySelector('[data-y]').onclick = async () => { S.draft = clone(S.base); S.pending = {}; S.originals = {}; await IDB.clear(); saveDraft(); S.editing = null; close(); render(); };
+      el.querySelector('[data-n]').onclick = close;
+    });
+  };
+
+  // ---------------- key setup ----------------
+  function renderSetup(msg) {
+    $('#count').textContent = ''; $('#publishBtn').classList.add('hidden'); $('#discardBtn').classList.add('hidden');
+    const nextYear = new Date(); nextYear.setFullYear(nextYear.getFullYear() + 1);
+    const def = nextYear.toISOString().slice(0, 10);
+    app.innerHTML = '<div class="card" style="margin-top:20px"><h2 style="margin-top:0">One-time setup</h2>' +
+      (MOCK ? '<div class="banner">TEST MODE — type anything as the key. Nothing touches the real TVs.</div>' : '') +
+      (msg ? `<div class="banner">${esc(msg)}</div>` : '') +
+      '<p>The dashboard needs a <b>key</b> from GitHub — like a password that can only edit the TV slideshow, nothing else.</p>' +
+      '<ol class="steps"><li>Tap <b>Make a key on GitHub</b> below (sign in if it asks).</li>' +
+      '<li>Name it <b>TV dashboard</b>. Expiration: <b>Custom → 1 year</b> from today.</li>' +
+      '<li>Repository access: <b>Only select repositories</b> → pick <b>panatieris-tv</b>.</li>' +
+      '<li>Permissions → Repository permissions → <b>Contents</b> → <b>Read and write</b>.</li>' +
+      '<li>Tap <b>Generate token</b>, copy it, come back here and paste it below.</li></ol>' +
+      '<a class="btn green add" style="display:block;text-align:center;text-decoration:none;line-height:22px" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new">Make a key on GitHub</a>' +
+      '<label class="f">Paste the key here</label><input type="password" id="keyIn" autocomplete="off" placeholder="github_pat_…">' +
+      `<label class="f">It expires on</label><input type="date" id="expIn" value="${def}">` +
+      '<p class="hint">The key is saved only in this browser on this device — never in Drive or the code. Lost your phone? Delete the key on GitHub and make a new one.</p>' +
+      '<button class="btn red add" id="saveKey">Check & save</button></div>';
+    $('#saveKey').onclick = async () => {
+      const key = $('#keyIn').value.trim();
+      if (!key) return toast('Paste the key first');
+      $('#saveKey').disabled = true; $('#saveKey').textContent = 'Checking…';
+      try {
+        const c = makeClient(key);
+        await c.checkKey();
+        localStorage.setItem(K.key, key);
+        if ($('#expIn').value) localStorage.setItem(K.expires, $('#expIn').value);
+        start();
+      } catch (e) { renderSetup(e.message); }
+    };
+  }
+
+  // ---------------- start ----------------
+  function makeClient(key) {
+    return G.createClient({ token: key, owner: OWNER, repo: REPO, branch: BRANCH, fetch: S.fake || undefined });
+  }
+  async function start() {
+    $('#publishBtn').classList.remove('hidden');
+    if (MOCK && !S.fake) {
+      // The fake GitHub starts fresh on every page load, so test-mode work does too.
+      await IDB.clearState();
+      await IDB.clear();
+      const [text, paths] = await Promise.all([fetch('../slides.js', { cache: 'no-store' }).then((r) => r.text()), fetch('mock-paths.json').then((r) => r.json())]);
+      const files = {}; paths.forEach((p) => { files[p] = p.endsWith('.js') || p.endsWith('.html') ? '' : 'binary'; });
+      files['slides.js'] = text;
+      S.fake = G.createFakeBackend(files);
+      window.__mockPush = (t) => S.fake.__push('slides.js', t, 'Someone else changed slides.js');
+      window.__mockRead = (p) => S.fake.__read(p || 'slides.js');
+    }
+    const key = localStorage.getItem(K.key);
+    if (!key) return renderSetup();
+    S.client = makeClient(key);
+    try {
+      if (BRANCH !== 'main' && !(await S.client.branchExists())) {
+        const mainClient = G.createClient({ token: key, owner: OWNER, repo: REPO, branch: 'main', fetch: S.fake || undefined });
+        await mainClient.createBranch(BRANCH);
+        toast('Made a test copy called "' + BRANCH + '" — the TVs don\'t use it.', 5000);
+      }
+      const [head, file, paths] = await Promise.all([S.client.getHead(), S.client.readFile('slides.js'), S.client.listPaths()]);
+      S.paths = paths;
+      const savedHead = await IDB.getState('head'), savedDraft = await IDB.getState('draft');
+      if (savedDraft && savedHead) {
+        // Pick up where you left off on this device.
+        S.base = await IDB.getState('base'); S.draft = savedDraft;
+        S.head = savedHead; S.baseText = (await IDB.getState('baseText')) || file.text;
+        const blobs = await IDB.all();
+        for (const p of Object.keys(blobs)) { S.pending[p] = blobs[p]; S.urls[p] = URL.createObjectURL(blobs[p]); }
+        if (savedHead !== head && file.text !== S.baseText && changeCount() === 0) {
+          // Nothing unpublished here and GitHub moved on: just take the new version.
+          S.base = T.parseSlidesJs(file.text); S.draft = clone(S.base); S.head = head; S.baseText = file.text; saveBase(); saveDraft();
+        }
+      } else {
+        S.base = T.parseSlidesJs(file.text); S.draft = clone(S.base); S.head = head; S.baseText = file.text;
+        saveBase(); saveDraft();
+      }
+      render();
+    } catch (e) {
+      if (e instanceof G.KeyError) { if (e.status === 401 || e.status === 404) localStorage.removeItem(K.key); return renderSetup(e.message); }
+      app.innerHTML = `<div class="card" style="margin-top:20px"><p>${esc(e.message)}</p><button class="btn red" onclick="location.reload()">Try again</button></div>`;
+    }
+  }
+  start();
+})();
+</script>
+</body>
+</html>
