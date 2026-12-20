@@ -12,6 +12,19 @@
     return now >= minutes(s.lunchStart || '11:00') && now < minutes(s.lunchEnd || '15:00');
   }
 
+  // Optional date window on any slide: from / until as 'YYYY-MM-DD', both days included.
+  function ymd(date) {
+    const p = (n) => (n < 10 ? '0' : '') + n;
+    return date.getFullYear() + '-' + p(date.getMonth() + 1) + '-' + p(date.getDate());
+  }
+  function inDates(item, date) {
+    const d = ymd(date);
+    if (item && item.from && d < item.from) return false;
+    if (item && item.until && d > item.until) return false;
+    return true;
+  }
+  const onTv = (x, tv) => x === undefined || x === tv || x === 'both';
+
   // Take one from each group in turn, so a family slide, a card and a video alternate.
   function interleave(groups) {
     const out = [];
@@ -27,7 +40,7 @@
     const lunch = isLunch(date, settings);
 
     let dishes = (content.dishes || [])
-      .filter((d) => d.tv === tv && !d.hidden)
+      .filter((d) => (d.tv === tv || d.tv === 'both') && !d.hidden && inDates(d, date))
       .map((item) => ({ type: 'dish', item }));
     // Pair snapshot-style dishes two to a screen; full-photo and poster dishes stay solo.
     if (settings.duo) {
@@ -41,16 +54,16 @@
       dishes = out;
     }
     const family = (content.family || [])
-      .filter((f) => !f.hidden && ((f.photo && !f.draft) || o.drafts))
+      .filter((f) => !f.hidden && onTv(f.tv, tv) && inDates(f, date) && ((f.photo && !f.draft) || o.drafts))
       .map((item) => ({ type: 'family', item }));
     const menus = (content.menus || [])
-      .filter((m) => !m.hidden && (m.tv === tv || m.tv === 'both'))
+      .filter((m) => !m.hidden && (m.tv === tv || m.tv === 'both') && inDates(m, date))
       .map((item) => ({ type: 'menu', item }));
     const cards = (content.cards || [])
-      .filter((c) => !c.hidden && (!c.lunchOnly || lunch) && (c.tv === undefined || c.tv === tv || c.tv === 'both'))
+      .filter((c) => !c.hidden && (!c.lunchOnly || lunch) && onTv(c.tv, tv) && inDates(c, date))
       .map((item) => ({ type: 'card', item }));
     const videos = (content.videos || [])
-      .filter((v) => !v.hidden && (v.tv === tv || v.tv === 'both'))
+      .filter((v) => !v.hidden && (v.tv === tv || v.tv === 'both') && inDates(v, date))
       .map((item) => ({ type: 'video', item }));
 
     // photo reels get their own lane so they spread out instead of bunching up
@@ -94,7 +107,7 @@
     return { start, end: start + len, moment: sync.moments[n % sync.moments.length], n };
   }
 
-  const api = { build, isLunch, syncSlot };
+  const api = { build, isLunch, syncSlot, inDates };
   root.TVPlaylist = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

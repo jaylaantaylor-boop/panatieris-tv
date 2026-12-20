@@ -3,9 +3,11 @@
   const params = new URLSearchParams(location.search);
   const tv = Number(params.get('tv'));
   const drafts = params.has('drafts');
-  const hold = params.has('slide'); // preview: ?tv=1&slide=5 shows slide 5 and stays there
+  const hold = params.has('slide') || params.has('only'); // preview: ?tv=1&slide=5 shows slide 5 and stays there
   const startAt = Number(params.get('slide') || params.get('from')) || 0; // ?from=N starts at N and keeps playing
   const C = window.TV_CONTENT;
+  const only = params.get('only'); // dashboard preview: ?only=<slide id> shows just that slide
+  const preview = params.has('preview');
   const HOUR = 60 * 60 * 1000;
 
   if (tv !== 1 && tv !== 2) return chooser();
@@ -22,6 +24,23 @@
   C.dishes.forEach((d) => { dishById[d.id] = d; });
   let list = [], idx = -1, timer = null, current = null, flip = 0, misses = 0;
   let nextCheck = Date.now() + HOUR;
+  // Watch for a new publish from the dashboard: check slides.js every 5 minutes and
+  // reload at the next slide change if it's different (the hourly reload stays as a backstop).
+  let changed = false, seen = null;
+  function readSlides() {
+    return fetch('slides.js?w=' + Date.now(), { cache: 'no-store' })
+      .then((r) => (r.ok ? r.text() : null)).catch(() => null);
+  }
+  if (!preview) {
+    readSlides().then((t) => { seen = t; });
+    setInterval(() => {
+      readSlides().then((t) => {
+        if (!t) return;
+        if (seen === null) { seen = t; return; }
+        if (t !== seen) changed = true;
+      });
+    }, 5 * 60 * 1000);
+  }
   // ----- shared two-TV moments -----
   const SY = params.has('nosync') ? null : Object.assign({}, C.settings.sync || {});
   if (SY && params.get('syncEvery')) SY.every = Number(params.get('syncEvery'));
@@ -41,13 +60,15 @@
   const sticker = (t) => (t ? `<div class="sticker${String(t).length > 7 ? ' long' : ''}">${esc(t)}</div>` : '');
   const pol = (photo, cap, tilt) =>
     `<div class="pol" style="--tilt:${tilt}"><div class="photo" style="background-image:url('${esc(photo)}')"><i></i></div><div class="cap">${esc(cap)}</div></div>`;
+  // The full-screen and split slides need a 16:9 picture: an explicit `wide`, or the matching file in assets/food/wide/.
+  const wideOf = (it) => it.wide || String(it.photo).replace('assets/food/', 'assets/food/wide/');
   const nameCls = (n) => (String(n).length > 18 ? ' style="font-size:82px"' : '');
 
   // Returns { cls, html, images[], video? } for one slide.
   function render(s) {
     const it = s.item;
     if (s.type === 'dish' && it.style === 'full') {
-      const wide = it.photo.replace('assets/food/', 'assets/food/wide/');
+      const wide = wideOf(it);
       return {
         cls: 'full', images: [wide],
         html: `<div class="bleed" style="background-image:url('${esc(wide)}')"></div><div class="shade"></div>` +
@@ -88,9 +109,9 @@
         ? `<div class="half ${side}"><div class="pol" style="--tilt:${side === 'l' ? '-4deg' : '3deg'}"><div class="photo" style="background-image:url('${esc(d.photo)}')"><i></i></div></div>` +
           `<div class="lbl"><div class="q">${esc(d.kicker || 'Ever tried our…')}</div><div class="name">${esc(d.name)}</div><div class="desc">${esc(d.tagline)}</div></div>` +
           (d.sticker ? `<div class="sticker${String(d.sticker).length > 7 ? ' long' : ''}">${esc(d.sticker)}</div>` : '') + '</div>'
-        : `<div class="half ${side}"><div class="bleed" style="background-image:url('${esc(d.photo.replace('assets/food/', 'assets/food/wide/'))}')"></div><div class="shade"></div>` +
+        : `<div class="half ${side}"><div class="bleed" style="background-image:url('${esc(wideOf(d))}')"></div><div class="shade"></div>` +
           `<div class="lbl"><div class="kicker">${esc(d.kicker || 'Try it')}</div><div class="name">${esc(d.name)}</div><div class="desc">${esc(d.tagline)}</div></div></div>`;
-      const imgs = mode === 'snaps' ? [it.a.photo, it.b.photo] : [it.a.photo, it.b.photo].map((p) => p.replace('assets/food/', 'assets/food/wide/'));
+      const imgs = mode === 'snaps' ? [it.a.photo, it.b.photo] : [wideOf(it.a), wideOf(it.b)];
       return {
         cls: 'duo duo-' + mode, images: imgs, seconds: C.settings.duoSeconds || 7,
         html: one(it.a, 'l') + one(it.b, 'r') + (mode === 'split' ? '<div class="mid"><span>or</span></div>' : '<div class="ribbon"><span>Try something new!</span></div>') + badge,
@@ -181,7 +202,8 @@
   async function next() {
     if (syncing) return;
     clearTimeout(timer);
-    if (Date.now() >= nextCheck) {
+    if (changed && !preview) { if (await reachable()) return location.reload(); changed = false; }
+    if (Date.now() >= nextCheck && !preview) {
       if (await reachable()) return location.reload();
       nextCheck = Date.now() + 5 * 60 * 1000;
     }
@@ -191,11 +213,13 @@
       const now = new Date();
       if (params.get('at')) { const [h, m] = params.get('at').split(':').map(Number); now.setHours(h, m || 0, 0, 0); }
       list = window.TVPlaylist.build(C, tv, now, { drafts });
+      if (only) list = list.filter((x) => x.item.id === only || (x.type === 'duo' && (x.item.a.id === only || x.item.b.id === only)));
       idx = list.length ? startAt % list.length : 0;
       if (!list.length) { timer = setTimeout(next, 10000); return; }
     }
     const s = list[idx];
-    const r = render(s);
+    let r;
+    try { r = render(s); } catch (e) { console.warn(e); return skip(s); } // one bad slide never stops the loop
     // Bust caches when photos change: bump settings.version in slides.js.
     const v = C.settings.version;
     if (v) {

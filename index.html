@@ -14,17 +14,37 @@
 <div id="stage"></div>
 <script src="playlist.js"></script>
 <script>
-  // Load the slide list fresh every time, so edits show up after the hourly reload.
+  // Load the slide list fresh every time, so edits show up after a reload.
+  // If slides.js is broken, fall back to slides-good.js (the last version the dashboard checked).
+  // ?preview = the dashboard's preview window: the slides come from the dashboard instead.
   (function () {
-    var s = document.createElement('script');
-    s.src = 'slides.js?v=' + Date.now();
-    s.onload = function () {
-      var p = document.createElement('script');
-      p.src = 'player.js?v=' + Date.now();
-      document.body.appendChild(p);
-    };
-    s.onerror = function () { setTimeout(function () { location.reload(); }, 60000); };
-    document.body.appendChild(s);
+    function load(src, done, fail) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = done;
+      s.onerror = fail;
+      document.body.appendChild(s);
+    }
+    function good() {
+      var c = window.TV_CONTENT;
+      return !!(c && c.settings && c.dishes && c.dishes.length);
+    }
+    function play() { load('player.js?v=' + Date.now(), function () {}, function () {}); }
+    function retry() { setTimeout(function () { location.reload(); }, 60000); }
+    function fallback() {
+      window.TV_CONTENT = undefined;
+      load('slides-good.js?v=' + Date.now(), function () { good() ? play() : retry(); }, retry);
+    }
+    if (/[?&]preview(&|=|$)/.test(location.search)) {
+      window.addEventListener('message', function (e) {
+        if (e.origin !== location.origin || !e.data || e.data.type !== 'tv-content' || window.TV_CONTENT) return;
+        window.TV_CONTENT = e.data.content;
+        play();
+      });
+      if (window.parent !== window) window.parent.postMessage({ type: 'tv-ready' }, location.origin);
+      return;
+    }
+    load('slides.js?v=' + Date.now(), function () { good() ? play() : fallback(); }, fallback);
   })();
 
   // On a Fire Stick: one press of the remote's middle button goes full screen.
