@@ -83,6 +83,7 @@
   .conf { border: 2px solid var(--line); border-radius: 12px; padding: 10px; margin: 10px 0; background: #fff; }
   .conf pre { white-space: pre-wrap; font-size: 12px; background: var(--paper); padding: 8px; border-radius: 8px; max-height: 160px; overflow: auto; }
   .hidden { display: none !important; }
+.secret{-webkit-text-security:disc;text-security:disc;font-family:monospace}
 </style>
 </head>
 <body>
@@ -722,7 +723,7 @@
       '<li>Permissions → Repository permissions → <b>Contents</b> → <b>Read and write</b>.</li>' +
       '<li>Tap <b>Generate token</b>, copy it, come back here and paste it below.</li></ol>' +
       '<a class="btn green add" style="display:block;text-align:center;text-decoration:none;line-height:22px" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new">Make a key on GitHub</a>' +
-      '<label class="f">Paste the key here</label><input type="password" id="keyIn" autocomplete="off" placeholder="github_pat_…">' +
+      '<label class="f">Paste the key here</label><input type="text" id="keyIn" class="secret" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="github_pat_…">' +
       `<label class="f">It expires on</label><input type="date" id="expIn" value="${def}">` +
       '<p class="hint">The key is saved only in this browser on this device — never in Drive or the code. Lost your phone? Delete the key on GitHub and make a new one.</p>' +
       '<button class="btn red add" id="saveKey">Check & save</button></div>';
